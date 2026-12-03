@@ -628,7 +628,8 @@ function saveHomeSetup() {
   const data = {  
     batV: document.getElementById('batV').value,  
     batAh: document.getElementById('batAh').value,  
-    batType: document.getElementById('batType').value,  
+    batType: document.getElementById('batType').value,
+    inverterW: document.getElementById('inverterW').value,
     appliances  
   };  
   localStorage.setItem('my_solar_home_v1', JSON.stringify(data));  
@@ -643,6 +644,7 @@ function loadHomeSetup() {
     if (d.batV) document.getElementById('batV').value = d.batV;  
     if (d.batAh) document.getElementById('batAh').value = d.batAh;  
     if (d.batType) document.getElementById('batType').value = d.batType;
+    if (d.inverterW) document.getElementById('inverterW').value = d.inverterW;
     if (d.inverterW) document.getElementById('inverterW').value = d.inverterW;  
     if (Array.isArray(d.appliances) && d.appliances.length) {
       // Merge saved quantities with the latest catalog without losing custom items.
