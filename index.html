@@ -432,7 +432,27 @@ const defaultAppliances = [
   { id: 'acNon', name: 'အဲကွန်း ရိုးရိုး Non-Inv (1100W)', watts: 1100, qty: 0, category: 'ac' },  
   { id: 'pump05', name: 'ရေမော်တာ 0.5 HP (370W)', watts: 370, qty: 0, category: 'pump' },  
   { id: 'pump1', name: 'ရေမော်တာ 1 HP (750W)', watts: 750, qty: 0, category: 'pump' },  
-  { id: 'pump15', name: 'အဝီစိရေမော်တာ 1.5 HP (1100W)', watts: 1100, qty: 0, category: 'pump' }  
+  { id: 'pump15', name: 'အဝီစိရေမော်တာ 1.5 HP (1100W)', watts: 1100, qty: 0, category: 'pump' },
+  { id: 'cctv', name: 'CCTV Camera (8W)', watts: 8, qty: 0, category: 'security' },
+  { id: 'dvr', name: 'DVR / NVR Recorder (15W)', watts: 15, qty: 0, category: 'security' },
+  { id: 'onu', name: 'Fiber ONU / Modem (10W)', watts: 10, qty: 0, category: 'essential' },
+  { id: 'rice', name: 'ထမင်းပေါင်းအိုး (700W)', watts: 700, qty: 0, category: 'kitchen' },
+  { id: 'electric-pan', name: 'လျှပ်စစ်ဒယ်အိုး (1200W)', watts: 1200, qty: 0, category: 'kitchen' },
+  { id: 'induction', name: 'Induction Cooker (1800W)', watts: 1800, qty: 0, category: 'kitchen' },
+  { id: 'kettle', name: 'ရေနွေးအိုး (1500W)', watts: 1500, qty: 0, category: 'kitchen' },
+  { id: 'microwave', name: 'Microwave (1200W)', watts: 1200, qty: 0, category: 'kitchen' },
+  { id: 'airfryer', name: 'Air Fryer (1500W)', watts: 1500, qty: 0, category: 'kitchen' },
+  { id: 'blender', name: 'Blender / အသီးဖျော်စက် (300W)', watts: 300, qty: 0, category: 'kitchen' },
+  { id: 'freezer', name: 'Freezer (200W)', watts: 200, qty: 0, category: 'heavy' },
+  { id: 'washer', name: 'အဝတ်လျှော်စက် (500W)', watts: 500, qty: 0, category: 'heavy' },
+  { id: 'water-purifier', name: 'ရေသန့်စက် (50W)', watts: 50, qty: 0, category: 'essential' },
+  { id: 'iron', name: 'မီးပူ (1000W)', watts: 1000, qty: 0, category: 'heavy' },
+  { id: 'hair-dryer', name: 'ဆံပင်အခြောက်ခံစက် (1200W)', watts: 1200, qty: 0, category: 'heavy' },
+  { id: 'vacuum', name: 'Vacuum Cleaner (800W)', watts: 800, qty: 0, category: 'heavy' },
+  { id: 'laptop', name: 'Laptop (65W)', watts: 65, qty: 0, category: 'electronics' },
+  { id: 'desktop', name: 'Desktop Computer (200W)', watts: 200, qty: 0, category: 'electronics' },
+  { id: 'printer', name: 'Printer (300W)', watts: 300, qty: 0, category: 'electronics' },
+  { id: 'phone-charger', name: 'ဖုန်းအားသွင်းစက် (10W)', watts: 10, qty: 0, category: 'electronics' }  
 ];  
   
 let appliances = JSON.parse(JSON.stringify(defaultAppliances));  
@@ -585,7 +605,18 @@ function loadHomeSetup() {
     if (d.batV) document.getElementById('batV').value = d.batV;  
     if (d.batAh) document.getElementById('batAh').value = d.batAh;  
     if (d.batType) document.getElementById('batType').value = d.batType;  
-    if (Array.isArray(d.appliances) && d.appliances.length) appliances = d.appliances;  
+    if (Array.isArray(d.appliances) && d.appliances.length) {
+      // Merge saved quantities with the latest catalog without losing custom items.
+      const savedById = new Map(d.appliances.map(a => [a.id, a]));
+      appliances = defaultAppliances.map(item => ({
+        ...item,
+        ...(savedById.get(item.id) || {})
+      }));
+      const catalogIds = new Set(defaultAppliances.map(item => item.id));
+      d.appliances.forEach(item => {
+        if (!catalogIds.has(item.id)) appliances.push(item);
+      });
+    }  
   } catch (e) {}  
 }  
   
