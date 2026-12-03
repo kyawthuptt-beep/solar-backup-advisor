@@ -1,5 +1,5 @@
-const CACHE_NAME = "solar-backup-advisor-v16";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "solar-backup-advisor-v17";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./townships.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
