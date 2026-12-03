@@ -102,7 +102,7 @@
     margin-bottom: 8px;  
     gap: 8px;  
   }  
-  .app-controls { display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:7px; max-width:300px; }
+  .app-controls { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:6px; margin-top:7px; max-width:390px; }
   .app-controls label { font-size:0.68rem; margin:0 0 3px; }
   .app-controls input, .app-controls select { width:100%; min-width:0; padding:6px; font-size:0.78rem; }
   .app-name { font-size: 0.88rem; font-weight: 600; }  
@@ -543,6 +543,7 @@ function formatHours(h) {
   
 function updateApplianceSetting(idx, field, value) {
   if (field === 'hoursPerDay') appliances[idx][field] = Math.max(0, Math.min(24, parseFloat(value) || 0));
+  else if (field === 'watts') appliances[idx][field] = Math.max(1, parseFloat(value) || appliances[idx].watts || 1);
   else appliances[idx][field] = value;
   recalc();
 }
@@ -618,8 +619,9 @@ function renderAppliancesList() {
     <div class="app-item">
       <div style="flex:1;min-width:0;">
         <div class="app-name">${a.name}</div>
-        <div class="app-watts">${a.watts} W တစ်ခုစီ (စုစုပေါင်း ${a.watts * a.qty} W)</div>
+        <div class="app-watts">${a.watts} W တစ်ခုစီ × ${a.qty} လုံး = ${a.watts * a.qty} W</div>
         <div class="app-controls">
+          <div><label>တစ်လုံးဝပ်အား (W)</label><input type="number" min="1" max="20000" step="1" value="${a.watts}" onchange="updateApplianceSetting(${i},'watts',this.value)"></div>
           <div><label>တစ်နေ့အသုံးပြုချိန် (နာရီ)</label><input type="number" min="0" max="24" step="0.25" value="${a.hoursPerDay ?? 1}" onchange="updateApplianceSetting(${i},'hoursPerDay',this.value)"></div>
           <div><label>အသုံးပြုချိန်</label><select onchange="updateApplianceSetting(${i},'period',this.value)">
             <option value="day" ${a.period === 'day' ? 'selected' : ''}>နေ့ဘက်</option>
