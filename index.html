@@ -342,27 +342,15 @@
       <div class="card-title">🌦️ တိုင်းဒေသကြီး / ပြည်နယ်နှင့် ဆိုလာပမာဏ</div>  
       <div class="grid-2">  
         <div>  
-          <label>တိုင်းဒေသကြီး / ပြည်နယ် ရွေးချယ်ရန်</label>  
-          <select id="citySelect" onchange="fetchWeatherForecast()">  
-            <option value="Kachin">ကချင်ပြည်နယ် (မြစ်ကြီးနား)</option>
-            <option value="Kayah">ကယားပြည်နယ် (လွိုင်ကော်)</option>
-            <option value="Kayin">ကရင်ပြည်နယ် (ဘားအံ)</option>
-            <option value="Chin">ချင်းပြည်နယ် (ဟားခါး)</option>
-            <option value="Sagaing">စစ်ကိုင်းတိုင်းဒေသကြီး (မုံရွာ)</option>
-            <option value="Tanintharyi">တနင်္သာရီတိုင်းဒေသကြီး (ထားဝယ်)</option>
-            <option value="Bago">ပဲခူးတိုင်းဒေသကြီး (ပဲခူး)</option>
-            <option value="Magway">မကွေးတိုင်းဒေသကြီး (မကွေး)</option>
-            <option value="Mandalay" selected>မန္တလေးတိုင်းဒေသကြီး (မန္တလေး)</option>
-            <option value="Naypyidaw">နေပြည်တော် ပြည်ထောင်စုနယ်မြေ (နေပြည်တော်)</option>
-            <option value="Mon">မွန်ပြည်နယ် (မော်လမြိုင်)</option>
-            <option value="Rakhine">ရခိုင်ပြည်နယ် (စစ်တွေ)</option>
-            <option value="Yangon">ရန်ကုန်တိုင်းဒေသကြီး (ရန်ကုန်)</option>
-            <option value="ShanSouth">ရှမ်းပြည်နယ် (တောင်ပိုင်း - တောင်ကြီး)</option>
-            <option value="ShanNorth">ရှမ်းပြည်နယ် (မြောက်ပိုင်း - လားရှိုး)</option>
-            <option value="ShanEast">ရှမ်းပြည်နယ် (အရှေ့ပိုင်း - ကျိုင်းတုံ)</option>
-            <option value="Ayeyarwady">ဧရာဝတီတိုင်းဒေသကြီး (ပုသိမ်)</option>
-          </select>  
+          <label>တိုင်းဒေသကြီး / ပြည်နယ် ရွေးချယ်ရန်</label>
+          <select id="regionSelect" onchange="updateWeatherCityOptions()">
+            <option value="Kachin">ကချင်ပြည်နယ်</option><option value="Kayah">ကယားပြည်နယ်</option><option value="Kayin">ကရင်ပြည်နယ်</option><option value="Chin">ချင်းပြည်နယ်</option>
+            <option value="Sagaing">စစ်ကိုင်းတိုင်းဒေသကြီး</option><option value="Tanintharyi">တနင်္သာရီတိုင်းဒေသကြီး</option><option value="Bago">ပဲခူးတိုင်းဒေသကြီး</option><option value="Magway">မကွေးတိုင်းဒေသကြီး</option>
+            <option value="Mandalay" selected>မန္တလေးတိုင်းဒေသကြီး</option><option value="Naypyidaw">နေပြည်တော် ပြည်ထောင်စုနယ်မြေ</option><option value="Mon">မွန်ပြည်နယ်</option><option value="Rakhine">ရခိုင်ပြည်နယ်</option><option value="Yangon">ရန်ကုန်တိုင်းဒေသကြီး</option>
+            <option value="ShanSouth">ရှမ်းပြည်နယ် (တောင်ပိုင်း)</option><option value="ShanNorth">ရှမ်းပြည်နယ် (မြောက်ပိုင်း)</option><option value="ShanEast">ရှမ်းပြည်နယ် (အရှေ့ပိုင်း)</option><option value="Ayeyarwady">ဧရာဝတီတိုင်းဒေသကြီး</option>
+          </select>
         </div>
+        <div><label>မြို့ ရွေးချယ်ရန်</label><select id="weatherCitySelect" onchange="fetchWeatherForecast()"></select></div>
         <div>
           <label>ဆိုလာပြား စုစုပေါင်း (kWp)</label>  
           <input type="number" id="solarKwp" value="3.5" step="0.1" min="0.5" oninput="renderForecast()">  
@@ -809,44 +797,38 @@ function calcSetup() {
 }  
   
 // TAB 3: WEATHER FORECAST  
-const weatherCities = {
-  Kachin: { lat: 25.3833, lon: 97.4000 },
-  Kayah: { lat: 19.6742, lon: 97.2094 },
-  Kayin: { lat: 16.8890, lon: 97.6348 },
-  Chin: { lat: 22.6440, lon: 93.6167 },
-  Sagaing: { lat: 22.1167, lon: 95.1333 },
-  Tanintharyi: { lat: 14.0833, lon: 98.2000 },
-  Bago: { lat: 17.3367, lon: 96.4797 },
-  Magway: { lat: 20.1496, lon: 94.9325 },
-  Mandalay: { lat: 21.9588, lon: 96.0891 },
-  Naypyidaw: { lat: 19.7633, lon: 96.0785 },
-  Mon: { lat: 16.4905, lon: 97.6283 },
-  Rakhine: { lat: 20.1462, lon: 92.8984 },
-  Yangon: { lat: 16.8409, lon: 96.1735 },
-  ShanSouth: { lat: 20.7892, lon: 97.0378 },
-  ShanNorth: { lat: 22.9359, lon: 97.7498 },
-  ShanEast: { lat: 21.2847, lon: 99.6130 },
-  Ayeyarwady: { lat: 16.7792, lon: 94.7321 }
+const weatherLocations = {
+Kachin:[["Myitkyina","မြစ်ကြီးနား",25.3833,97.4],["Bhamo","ဗန်းမော်",24.2667,97.2333],["Putao","ပူတာအို",27.3333,97.4167],["Mohnyin","မိုးညှင်း",24.7667,96.3667]],
+Kayah:[["Loikaw","လွိုင်ကော်",19.6742,97.2094],["Demoso","ဒီမော့ဆို",19.5167,97.15],["Bawlakhe","ဘော်လခဲ",19.3167,97.3167]],
+Kayin:[["HpaAn","ဘားအံ",16.889,97.6348],["Myawaddy","မြဝတီ",16.6891,98.5089],["Kawkareik","ကော့ကရိတ်",16.5583,98.2167],["Hpapun","ဖာပွန်",18.0667,97.45]],
+Chin:[["Hakha","ဟားခါး",22.644,93.6167],["Falam","ဖလမ်း",22.9167,93.6833],["Tedim","တီးတိန်",23.3667,94.3333],["Mindat","မင်းတပ်",21.3833,93.95]],
+Sagaing:[["Monywa","မုံရွာ",22.1167,95.1333],["Sagaing","စစ်ကိုင်း",21.8787,95.9797],["Shwebo","ရွှေဘို",22.5667,95.7],["Kale","ကလေး",23.1885,94.0261],["Tamu","တမူး",24.2167,94.3],["Katha","ကသာ",24.1833,96.3333]],
+Tanintharyi:[["Dawei","ထားဝယ်",14.0833,98.2],["Myeik","မြိတ်",12.4333,98.6],["Kawthaung","ကော့သောင်း",10,98.55],["Bokpyin","ဘုတ်ပြင်း",11.2667,98.7333]],
+Bago:[["Bago","ပဲခူး",17.3367,96.4797],["Pyay","ပြည်",18.8167,95.2167],["Taungoo","တောင်ငူ",18.9333,96.4333],["Nyaunglebin","ညောင်လေးပင်",17.95,96.7333]],
+Magway:[["Magway","မကွေး",20.1496,94.9325],["Pakokku","ပခုက္ကူ",21.3333,95.1],["Minbu","မင်းဘူး",20.1833,94.8833],["Thayet","သရက်",19.3167,95.1833],["Gangaw","ဂန့်ဂေါ",22.1667,94.1333]],
+Mandalay:[["Mandalay","မန္တလေး",21.9588,96.0891],["PyinOoLwin","ပြင်ဦးလွင်",22.035,96.4568],["Meiktila","မိတ္ထီလာ",20.8833,95.8833],["Kyaukse","ကျောက်ဆည်",21.6167,96.1333],["Yamethin","ရမည်းသင်း",20.4333,96.1333],["NyaungU","ညောင်ဦး",21.2,94.9167]],
+Naypyidaw:[["Naypyidaw","နေပြည်တော်",19.7633,96.0785],["Pyinmana","ပျဉ်းမနား",19.7333,96.2167],["Tatkon","တပ်ကုန်း",19.85,96.2667]],
+Mon:[["Mawlamyine","မော်လမြိုင်",16.4905,97.6283],["Thaton","သထုံ",16.92,97.37],["Kyaikto","ကျိုက်ထို",17.3067,97.0117],["Ye","ရေး",15.25,97.8667],["Mudon","မုဒုံ",16.2567,97.7244]],
+Rakhine:[["Sittwe","စစ်တွေ",20.1462,92.8984],["Thandwe","သံတွဲ",18.4667,94.3667],["Kyaukphyu","ကျောက်ဖြူ",19.4333,93.55],["Maungdaw","မောင်တော",20.8167,92.3667],["MraukU","မြောက်ဦး",20.6,93.1833]],
+Yangon:[["Yangon","ရန်ကုန်",16.8409,96.1735],["Thanlyin","သန်လျင်",16.7667,96.25],["Hmawbi","မှော်ဘီ",17.1,96.0667],["Twante","တွံတေး",16.7167,95.9333]],
+ShanSouth:[["Taunggyi","တောင်ကြီး",20.7892,97.0378],["Nyaungshwe","ညောင်ရွှေ",20.6583,96.9347],["Aungban","အောင်ပန်း",20.65,96.65],["Kalaw","ကလော",20.6333,96.5667],["Hopong","ဟိုပုံး",20.9167,97.3],["Pinlaung","ပင်လောင်း",20.1,96.75]],
+ShanNorth:[["Lashio","လားရှိုး",22.9359,97.7498],["Hsipaw","သီပေါ",22.6167,97.3],["Muse","မူဆယ်",23.9833,97.9],["Kutkai","ကွတ်ခိုင်",23.4667,97.8167],["Namtu","နမ္မတူ",23.0833,97.4]],
+ShanEast:[["Kengtung","ကျိုင်းတုံ",21.2847,99.613],["Tachileik","တာချီလိတ်",20.45,99.8833],["MongHsat","မိုင်းဆတ်",20.5167,99.2667],["MongYang","မိုင်းယန်း",21.2,100.1]],
+Ayeyarwady:[["Pathein","ပုသိမ်",16.7792,94.7321],["Hinthada","ဟင်္သာတ",17.65,95.4667],["Maubin","မအူပင်",16.7333,95.65],["Pyapon","ဖျာပုံ",16.2833,95.6833],["Bogale","ဘိုကလေး",16.2833,95.4],["Labutta","လပွတ္တာ",16.15,94.7333]]
 };
-const weatherCityNames = {
-  Kachin: 'ကချင်ပြည်နယ် (မြစ်ကြီးနား)',
-  Kayah: 'ကယားပြည်နယ် (လွိုင်ကော်)',
-  Kayin: 'ကရင်ပြည်နယ် (ဘားအံ)',
-  Chin: 'ချင်းပြည်နယ် (ဟားခါး)',
-  Sagaing: 'စစ်ကိုင်းတိုင်းဒေသကြီး (မုံရွာ)',
-  Tanintharyi: 'တနင်္သာရီတိုင်းဒေသကြီး (ထားဝယ်)',
-  Bago: 'ပဲခူးတိုင်းဒေသကြီး (ပဲခူး)',
-  Magway: 'မကွေးတိုင်းဒေသကြီး (မကွေး)',
-  Mandalay: 'မန္တလေးတိုင်းဒေသကြီး (မန္တလေး)',
-  Naypyidaw: 'နေပြည်တော် ပြည်ထောင်စုနယ်မြေ (နေပြည်တော်)',
-  Mon: 'မွန်ပြည်နယ် (မော်လမြိုင်)',
-  Rakhine: 'ရခိုင်ပြည်နယ် (စစ်တွေ)',
-  Yangon: 'ရန်ကုန်တိုင်းဒေသကြီး (ရန်ကုန်)',
-  ShanSouth: 'ရှမ်းပြည်နယ် (တောင်ပိုင်း - တောင်ကြီး)',
-  ShanNorth: 'ရှမ်းပြည်နယ် (မြောက်ပိုင်း - လားရှိုး)',
-  ShanEast: 'ရှမ်းပြည်နယ် (အရှေ့ပိုင်း - ကျိုင်းတုံ)',
-  Ayeyarwady: 'ဧရာဝတီတိုင်းဒေသကြီး (ပုသိမ်)'
-};
+function updateWeatherCityOptions(){
+ const region=document.getElementById('regionSelect').value;
+ const select=document.getElementById('weatherCitySelect');
+ const places=weatherLocations[region]||[];
+ select.innerHTML=places.map((p,i)=>'<option value="'+region+':'+p[0]+'"'+(i===0?' selected':'')+'>'+p[1]+'</option>').join('');
+ fetchWeatherForecast();
+}
+function getSelectedWeatherLocation(){
+ const region=document.getElementById('regionSelect').value;
+ const key=document.getElementById('weatherCitySelect').value.split(':')[1];
+ const place=(weatherLocations[region]||[]).find(p=>p[0]===key);
+ return place?{key:region+':'+place[0],name:place[1],lat:place[2],lon:place[3]}:null;
+}
 
 let weatherData = null;
 let weatherFetchPromise = null;
@@ -877,18 +859,17 @@ function setWeatherMode(mode, el) {
 
 async function fetchWeatherForecast() {
   if (weatherFetchPromise) return weatherFetchPromise;
-  const cityKey = document.getElementById('citySelect').value;
-  const city = weatherCityNames[cityKey] || cityKey;
-  const coords = weatherCities[cityKey];
+  const location = getSelectedWeatherLocation();
+  if (!location) return;
+  const city = location.name;
+  const cacheKey = 'solar_weather_cache_v1_' + location.key;
   const status = document.getElementById('weatherStatus');
-  const cacheKey = 'solar_weather_cache_v1_' + cityKey;
-  if (!coords) return;
   status.textContent = 'ရာသီဥတုဒေတာ ရယူနေပါသည်...';
   weatherFetchPromise = (async () => {
     try {
       const params = new URLSearchParams({
-        latitude: coords.lat,
-        longitude: coords.lon,
+        latitude: location.lat,
+        longitude: location.lon,
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,shortwave_radiation_sum',
         forecast_days: '16',
         timezone: 'Asia/Yangon'
@@ -930,8 +911,8 @@ async function fetchWeatherForecast() {
 }
 
 function renderForecast() {
-  const cityKey = document.getElementById('citySelect').value;
-  const city = weatherCityNames[cityKey] || cityKey;
+  const location = getSelectedWeatherLocation();
+  const city = location ? location.name : 'မြို့ မရွေးရသေးပါ';
   const kwp = Math.max(0.1, parseFloat(document.getElementById('solarKwp').value) || 3.5);
   const tbody = document.getElementById('forecastBody');
   const title = document.getElementById('forecastSummaryTitle');
