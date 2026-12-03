@@ -343,7 +343,7 @@
       <div class="grid-2">  
         <div>  
           <label>မြို့ / ဒေသ</label>  
-          <select id="citySelect" onchange="renderForecast()">  
+          <select id="citySelect" onchange="fetchWeatherForecast()">  
             <option value="Yangon">ရန်ကုန် (Yangon)</option>  
             <option value="Mandalay">မန္တလေး (Mandalay)</option>  
             <option value="Lashio">လားရှိုး (Lashio)</option>  
@@ -360,9 +360,13 @@
         </div>  
       </div>  
       <div class="chip-row" style="margin-top:10px;margin-bottom:0;">  
-        <button class="chip active" id="mode-7d-sun" onclick="setWeatherMode('7d-sun',this)">နေပူသည့် ၇ ရက်</button>  
-        <button class="chip" id="mode-7d-rain" onclick="setWeatherMode('7d-rain',this)">မိုး/တိမ်ထူ ၇ ရက်</button>  
-        <button class="chip" id="mode-30d" onclick="setWeatherMode('30d',this)">တစ်လတာ (၃၀ ရက်)</button>  
+        <button class="chip active" id="mode-7d" onclick="setWeatherMode('7d',this)">နောက် ၇ ရက်</button>  
+        <button class="chip" id="mode-16d" onclick="setWeatherMode('16d',this)">၁၆ ရက်</button>  
+        <button class="chip" id="mode-30d" onclick="setWeatherMode('30d',this)">၃၀ ရက် ခန့်မှန်း</button>  
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+        <div id="weatherStatus" class="app-watts">ရာသီဥတုဒေတာ ရယူနေပါသည်...</div>
+        <button class="btn-sm" onclick="fetchWeatherForecast()">🔄 ပြန်ယူရန်</button>
       </div>  
     </div>  <div class="hero-box">  
   <div id="forecastSummaryTitle" style="font-size:0.85rem;color:#cbd5e1;"></div>  
@@ -511,7 +515,7 @@ let liveState = {
     { name: 'ရေမော်တာ 1 HP', watts: 750, on: false, priority: 1 }  
   ]  
 };  
-let weatherMode = '7d-sun';  
+let weatherMode = '7d';  
   
 function switchTab(tab) {  
   ['backup', 'setup', 'weather', 'live'].forEach(t => {  
@@ -796,63 +800,180 @@ function calcSetup() {
 }  
   
 // TAB 3: WEATHER FORECAST  
-const cityBasePsh = {  
-  Yangon: 4.4, Mandalay: 5.0, Lashio: 4.3, Hsenwi: 4.3,  
-  Taunggyi: 4.6, Naypyidaw: 4.8, Mawlamyine: 4.2, Sittwe: 4.3  
-};  
-  
-function setWeatherMode(mode, el) {  
-  weatherMode = mode;  
-  document.querySelectorAll('#tab-weather .chip').forEach(c => c.classList.remove('active'));  
-  if (el) el.classList.add('active');  
-  renderForecast();  
-}  
-  
-function renderForecast() {  
-  const city = document.getElementById('citySelect').value;  
-  const kwp = Math.max(0.5, parseFloat(document.getElementById('solarKwp').value) || 3.5);  
-  const basePsh = cityBasePsh[city] || 4.5;  
-  const tbody = document.getElementById('forecastBody');  
-  let totalKwh = 0;  
-  
-  if (weatherMode === '7d-sun' || weatherMode === '7d-rain') {  
-    const isRain = weatherMode === '7d-rain';  
-    const mults = isRain ? [0.55, 0.45, 0.65, 0.5, 0.7, 0.6, 0.75] : [1.0, 1.05, 0.95, 1.02, 0.9, 1.04, 1.0];  
-    const conds = isRain ? ['မိုးတိမ်ထူ', 'မိုးရွာနိုင်', 'တိမ်အသင့်အတင့်', 'မိုးသத்தံ', 'နေပွင့်တစ်လှည့်', 'တိမ်ထူ', 'နေရောင်ရ'] : ['နေပူ', 'နေအလွန်ပူ', 'နေပူ/တိမ်ပါး', 'နေပူ', 'တိမ်အနည်းငယ်', 'နေပူ', 'နေပူ'];  
-    const days = ['မနက်ဖြန်', '၂ ရက်မြောက်', '၃ ရက်မြောက်', '၄ ရက်မြောက်', '၅ ရက်မြောက်', '၆ ရက်မြောက်', '၇ ရက်မြောက်'];  
-  
-    tbody.innerHTML = days.map((d, i) => {  
-      const psh = +(basePsh * mults[i]).toFixed(1);  
-      const kwh = +(kwp * psh * 0.82).toFixed(1);  
-      totalKwh += kwh;  
-      return `<tr><td>${d}</td><td>${conds[i]}</td><td>${psh} ชม.</td><td><strong>${kwh} kWh</strong></td></tr>`;  
-    }).join('');  
-  
-    document.getElementById('forecastSummaryTitle').textContent = `${city} (${kwp} kWp) — ၇ ရက်တာ ခန့်မှန်းထွက်နှုန်း`;  
-    document.getElementById('forecastTotalKwh').textContent = totalKwh.toFixed(1) + ' kWh';  
-    document.getElementById('forecastAdvice').textContent = isRain  
-      ? 'မိုး/တိမ်ထူ ရက်များတွင် ဘက်ထရီ အားအပြည့်မဝင်နိုင်သဖြင့် ညဘက် ဝန်အားများသော ပစ္စည်းများကို လျှော့သုံးသင့်ပါသည်။'  
-      : 'နေရောင်ကောင်းမွန်သဖြင့် ရေမော်တာ၊ အဝတ်လျှော်စက်နှင့် ဘက်ထရီ အားသွင်းခြင်းကို နေ့လယ်ပိုင်းတွင် အဓိက ပြုလုပ်နိုင်ပါသည်။';  
-  } else {  
-    const weeks = [  
-      { label: 'ပတ် (၁) — ၁-၇ ရက်', cond: 'ရာသီဥတု အသင့်အတင့်', f: 0.95 },  
-      { label: 'ပတ် (၂) — ၈-၁၅ ရက်', cond: 'နေရောင်ကောင်း', f: 1.02 },  
-      { label: 'ပတ် (၃) — ၁၆-၂၂ ရက်', cond: 'တိမ်/လေပြေ အပြောင်းအလဲ', f: 0.88 },  
-      { label: 'ပတ် (၄) — ၂၃-၃၀ ရက်', cond: 'ပုံမှန် အခြေအနေ', f: 0.96 }  
-    ];  
-    tbody.innerHTML = weeks.map(w => {  
-      const weeklyKwh = +(kwp * basePsh * 0.82 * w.f * 7.5).toFixed(0);  
-      totalKwh += weeklyKwh;  
-      return `<tr><td>${w.label}</td><td>${w.cond}</td><td>~${(basePsh*w.f).toFixed(1)} ชม./နေ့</td><td><strong>${weeklyKwh} kWh</strong></td></tr>`;  
-    }).join('');  
-  
-    document.getElementById('forecastSummaryTitle').textContent = `${city} (${kwp} kWp) — ၃၀ ရက်တာ ခန့်မှန်းထွက်နှုန်း`;  
-    document.getElementById('forecastTotalKwh').textContent = totalKwh.toFixed(0) + ' kWh';  
-    document.getElementById('forecastAdvice').textContent =  
-      'တစ်လတာ အတွင်း တိမ်ထူသော ရက်များ ပါဝင်နိုင်သဖြင့် ဘက်ထရီ SoC ကို 20% အောက် မကျဆင်းစေရန် ထိန်းသိမ်းသင့်ပါသည်။';  
-  }  
-}  
-  
+const weatherCities = {
+  Yangon: { lat: 16.8409, lon: 96.1735 },
+  Mandalay: { lat: 21.9588, lon: 96.0891 },
+  Lashio: { lat: 22.9359, lon: 97.7498 },
+  Hsenwi: { lat: 23.8000, lon: 97.4000 },
+  Taunggyi: { lat: 20.7892, lon: 97.0378 },
+  Naypyidaw: { lat: 19.7633, lon: 96.0785 },
+  Mawlamyine: { lat: 16.4905, lon: 97.6283 },
+  Sittwe: { lat: 20.1462, lon: 92.8984 }
+};
+let weatherData = null;
+let weatherFetchPromise = null;
+let weatherMode = '7d';
+
+function weatherDescription(code) {
+  if (code === 0) return 'ကြည်လင်';
+  if ([1, 2].includes(code)) return 'နေ/တိမ်အနည်းငယ်';
+  if (code === 3) return 'တိမ်ထူ';
+  if ([45, 48].includes(code)) return 'မြူ';
+  if ([51, 53, 55, 56, 57].includes(code)) return 'မိုးဖွဲ';
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'မိုးရွာ';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'နှင်း';
+  if ([95, 96, 99].includes(code)) return 'မိုးကြိုးမုန်တိုင်း';
+  return 'ပြောင်းလဲနိုင်';
+}
+
+function formatWeatherDate(dateText) {
+  const d = new Date(dateText + 'T00:00:00');
+  return d.toLocaleDateString('my-MM', { day: 'numeric', month: 'short' });
+}
+
+function setWeatherMode(mode, el) {
+  weatherMode = mode;
+  document.querySelectorAll('#tab-weather .chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderForecast();
+}
+
+async function fetchWeatherForecast() {
+  if (weatherFetchPromise) return weatherFetchPromise;
+  const city = document.getElementById('citySelect').value;
+  const coords = weatherCities[city];
+  const status = document.getElementById('weatherStatus');
+  const cacheKey = 'solar_weather_cache_v1_' + city;
+  if (!coords) return;
+  status.textContent = 'ရာသီဥတုဒေတာ ရယူနေပါသည်...';
+  weatherFetchPromise = (async () => {
+    try {
+      const params = new URLSearchParams({
+        latitude: coords.lat,
+        longitude: coords.lon,
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,shortwave_radiation_sum',
+        forecast_days: '16',
+        timezone: 'Asia/Yangon'
+      });
+      const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params.toString(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('Weather API HTTP ' + response.status);
+      const data = await response.json();
+      if (!data.daily || !Array.isArray(data.daily.time) || !data.daily.time.length) throw new Error('Weather data unavailable');
+      weatherData = data.daily;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), daily: data.daily }));
+      } catch (storageError) {
+        console.warn('Weather cache save failed:', storageError);
+      }
+      status.textContent = '🟢 တကယ့်ရာသီဥတုဒေတာ • ' + city + ' • ယခုအသစ်ယူထားသည်';
+      renderForecast();
+    } catch (error) {
+      console.warn('Weather forecast request failed:', error);
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (saved && saved.daily && saved.daily.time) {
+          weatherData = saved.daily;
+          const savedDate = new Date(saved.savedAt || 0);
+          status.textContent = '🟠 Offline သိမ်းထားသောဒေတာ • ' + savedDate.toLocaleString('my-MM');
+        } else {
+          weatherData = null;
+          status.textContent = '🔴 ဒေတာမရရှိပါ • Internet ပြန်ချိတ်ပြီး ပြန်ယူရန်နှိပ်ပါ';
+        }
+      } catch (cacheError) {
+        weatherData = null;
+        status.textContent = '🔴 ရာသီဥတုဒေတာ မရရှိပါ';
+      }
+      renderForecast();
+    } finally {
+      weatherFetchPromise = null;
+    }
+  })();
+  return weatherFetchPromise;
+}
+
+function renderForecast() {
+  const city = document.getElementById('citySelect').value;
+  const kwp = Math.max(0.1, parseFloat(document.getElementById('solarKwp').value) || 3.5);
+  const tbody = document.getElementById('forecastBody');
+  const title = document.getElementById('forecastSummaryTitle');
+  const total = document.getElementById('forecastTotalKwh');
+  const advice = document.getElementById('forecastAdvice');
+  if (!weatherData || !weatherData.time || !weatherData.shortwave_radiation_sum) {
+    title.textContent = city + ' — ရာသီဥတုဒေတာ စောင့်ဆိုင်းနေပါသည်';
+    total.textContent = '-- kWh';
+    tbody.innerHTML = '<tr><td colspan="4">Internet ချိတ်ဆက်ပြီး ဒေတာရယူပါ။ Offline ဖြစ်ပါက ယခင်သိမ်းထားသောဒေတာ မရှိသေးပါ။</td></tr>';
+    advice.textContent = 'ဤခန့်မှန်းချက်သည် တကယ့်ရာသီဥတုဒေတာ မရမချင်း Solar ထုတ်လုပ်မှုကို မတွက်ချက်ပါ။';
+    return;
+  }
+
+  const d = weatherData;
+  const days = d.time.map((date, i) => {
+    const radiation = Number(d.shortwave_radiation_sum[i]) || 0;
+    const sunshine = Number(d.sunshine_duration?.[i]) || 0;
+    const precipitation = Number(d.precipitation_sum?.[i]) || 0;
+    const rainChance = Number(d.precipitation_probability_max?.[i]) || 0;
+    const tempMax = Number(d.temperature_2m_max?.[i]);
+    const tempMin = Number(d.temperature_2m_min?.[i]);
+    const solarKwh = kwp * radiation / 3.6 * 0.82;
+    return {
+      date,
+      code: Number(d.weather_code?.[i]),
+      sunshineHours: sunshine / 3600,
+      radiation,
+      precipitation,
+      rainChance,
+      tempMax,
+      tempMin,
+      solarKwh
+    };
+  });
+
+  let shown = days.slice(0, weatherMode === '7d' ? 7 : 16);
+  let totalKwh = shown.reduce((sum, day) => sum + day.solarKwh, 0);
+  let rows = '';
+
+  if (weatherMode === '30d') {
+    const actual = days.slice(0, 16);
+    const avgKwh = actual.reduce((sum, day) => sum + day.solarKwh, 0) / Math.max(1, actual.length);
+    const avgSun = actual.reduce((sum, day) => sum + day.sunshineHours, 0) / Math.max(1, actual.length);
+    const avgRain = actual.reduce((sum, day) => sum + day.precipitation, 0) / Math.max(1, actual.length);
+    const weekGroups = [
+      { start: 0, end: 7, label: 'ရက် ၁–၇' },
+      { start: 7, end: 14, label: 'ရက် ၈–၁၄' },
+      { start: 14, end: 21, label: 'ရက် ၁၅–၂၁' },
+      { start: 21, end: 30, label: 'ရက် ၂၂–၃၀' }
+    ];
+    rows = weekGroups.map(group => {
+      const actualDays = actual.slice(group.start, Math.min(group.end, actual.length));
+      const estimateDays = Math.max(0, group.end - group.start - actualDays.length);
+      const energy = actualDays.reduce((sum, day) => sum + day.solarKwh, 0) + estimateDays * avgKwh;
+      const sun = actualDays.length
+        ? actualDays.reduce((sum, day) => sum + day.sunshineHours, 0) / actualDays.length
+        : avgSun;
+      const rain = actualDays.length
+        ? actualDays.reduce((sum, day) => sum + day.precipitation, 0) / actualDays.length
+        : avgRain;
+      const note = estimateDays ? 'ဒေတာ + ခန့်မှန်း' : 'တကယ့်ခန့်မှန်း';
+      return '<tr><td>' + group.label + '</td><td>' + note + '</td><td>' + sun.toFixed(1) + ' နာရီ/နေ့</td><td><strong>' + energy.toFixed(1) + ' kWh</strong></td></tr>';
+    }).join('');
+    totalKwh = actual.reduce((sum, day) => sum + day.solarKwh, 0) + Math.max(0, 30 - actual.length) * avgKwh;
+    title.textContent = city + ' (' + kwp + ' kWp) — ၃၀ ရက်တာ ခန့်မှန်းထုတ်လုပ်မှု';
+    advice.textContent = 'ပထမ ၁၆ ရက်မှာ ရာသီဥတုခန့်မှန်းဒေတာကို သုံးထားပြီး ကျန်ရက်များကို ပထမ ၁၆ ရက် ပျမ်းမျှအပေါ် မူတည်၍ ခန့်မှန်းထားပါသည်။ ရေရှည်အာမခံချက်မဟုတ်ပါ။';
+  } else {
+    rows = shown.map(day => {
+      const condition = weatherDescription(day.code);
+      const temp = Number.isFinite(day.tempMax) && Number.isFinite(day.tempMin)
+        ? day.tempMin.toFixed(0) + '°–' + day.tempMax.toFixed(0) + '°C'
+        : '--';
+      return '<tr><td>' + formatWeatherDate(day.date) + '</td><td>' + condition + ' • ' + day.rainChance.toFixed(0) + '% မိုး</td><td>' + day.sunshineHours.toFixed(1) + ' နာရီ<br>' + temp + '</td><td><strong>' + day.solarKwh.toFixed(2) + ' kWh</strong></td></tr>';
+    }).join('');
+    title.textContent = city + ' (' + kwp + ' kWp) — ' + shown.length + ' ရက်တာ ခန့်မှန်းထုတ်လုပ်မှု';
+    advice.textContent = 'နေရောင်ခြည် စုစုပေါင်း ' + shown.reduce((sum, day) => sum + day.radiation, 0).toFixed(1) + ' MJ/m²၊ မိုးရေချိန် ' + shown.reduce((sum, day) => sum + day.precipitation, 0).toFixed(1) + ' mm ခန့်မှန်းထားသည်။ Solar kWh သည် စနစ်ဆုံးရှုံးမှု ၁၈% ထည့်တွက်ထားသော ခန့်မှန်းတန်ဖိုးဖြစ်သည်။';
+  }
+  tbody.innerHTML = rows;
+  total.textContent = totalKwh.toFixed(1) + ' kWh';
+}
+
 // TAB 4: LIVE SYSTEM  
 function applyLiveScenario(sc) {  
   if (sc === 'night-low') {  
