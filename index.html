@@ -304,7 +304,25 @@
         <div class="kpi"><div class="kpi-val" id="recPanelText">-</div><div class="kpi-lbl">ဆိုလာပြား (580W)</div></div>  
       </div>  
       <div class="notice" id="setupNotes"></div>  
-    </div>  <div class="card">  
+    </div>  <div class="card">
+  <div class="card-title">☀️ Solar Panel Watt နှင့် အရေအတွက် တွက်ချက်ရန်</div>
+  <div class="grid-2">
+    <div><label>Panel တစ်ချပ် Watt (W)</label><input type="number" id="panelUnitW" min="1" max="2000" step="1" value="590" oninput="calcPanelArray()"></div>
+    <div><label>Panel အရေအတွက် (ချပ်)</label><input type="number" id="panelQty" min="1" max="500" step="1" value="8" oninput="calcPanelArray()"></div>
+    <div><label>တစ်နေ့ ပျမ်းမျှ နေရောင်ချိန် (နာရီ)</label><input type="number" id="panelSunHours" min="0.1" max="12" step="0.1" value="4.2" oninput="calcPanelArray()"></div>
+    <div><label>စနစ်ဆုံးရှုံးမှု (%)</label><input type="number" id="panelLossPercent" min="0" max="40" step="1" value="18" oninput="calcPanelArray()"></div>
+  </div>
+  <div class="hero-box" style="margin-top:12px;margin-bottom:0;">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="panelTotalW">4,720 W</div><div class="kpi-lbl">စုစုပေါင်း Watt</div></div>
+      <div class="kpi"><div class="kpi-val" id="panelTotalKwp">4.72 kWp</div><div class="kpi-lbl">စုစုပေါင်း Capacity</div></div>
+      <div class="kpi"><div class="kpi-val" id="panelDailyKwh">16.26 kWh</div><div class="kpi-lbl">တစ်နေ့ ခန့်မှန်းထုတ်လုပ်မှု</div></div>
+    </div>
+    <div class="notice" id="panelCalcNote">590W × 8 ချပ် • ခန့်မှန်းတန်ဖိုးသာ ဖြစ်ပါသည်။</div>
+  </div>
+</div>
+
+  <div class="card">  
   <div class="card-title">🏠 လိုအပ်ချက် ရွေးချယ်ရန်</div>  
   <div class="grid-2" style="margin-bottom:10px;">  
     <div>  
@@ -760,6 +778,12 @@ function saveAppState() {
       },
       appliances,
       setupCounts,
+      panelCalculator: {
+        panelUnitW: document.getElementById('panelUnitW')?.value,
+        panelQty: document.getElementById('panelQty')?.value,
+        panelSunHours: document.getElementById('panelSunHours')?.value,
+        panelLossPercent: document.getElementById('panelLossPercent')?.value
+      },
       setup: {
         targetHours: document.getElementById('targetHours')?.value,
         setupBatType: document.getElementById('setupBatType')?.value,
@@ -793,6 +817,8 @@ function loadAppState() {
       const el = document.getElementById(id);
       if (el && value !== undefined && value !== null) el.value = value;
     };
+    const panelCalculator = state.panelCalculator || {};
+    ['panelUnitW','panelQty','panelSunHours','panelLossPercent'].forEach(id => setValue(id, panelCalculator[id]));
     const battery = state.battery || {};
     ['batV','batAh','batType','batSoc','inverterW'].forEach(id => setValue(id, battery[id]));
     if (battery.includeIdle !== undefined) {
@@ -876,6 +902,38 @@ function changeSetupQty(key, delta) {
   calcSetup();  
 }  
   
+function calcPanelArray() {
+  const panelW = Number(document.getElementById('panelUnitW')?.value);
+  const qty = Number(document.getElementById('panelQty')?.value);
+  const sunHours = Number(document.getElementById('panelSunHours')?.value);
+  const lossInput = Number(document.getElementById('panelLossPercent')?.value);
+  const totalWEl = document.getElementById('panelTotalW');
+  const totalKwpEl = document.getElementById('panelTotalKwp');
+  const dailyKwhEl = document.getElementById('panelDailyKwh');
+  const noteEl = document.getElementById('panelCalcNote');
+
+  const valid = Number.isFinite(panelW) && panelW > 0 && panelW <= 2000
+    && Number.isInteger(qty) && qty > 0 && qty <= 500
+    && Number.isFinite(sunHours) && sunHours > 0 && sunHours <= 12
+    && Number.isFinite(lossInput) && lossInput >= 0 && lossInput <= 40;
+  if (!valid) {
+    totalWEl.textContent = '-- W';
+    totalKwpEl.textContent = '-- kWp';
+    dailyKwhEl.textContent = '-- kWh';
+    noteEl.textContent = 'မှန်ကန်သော တန်ဖိုးများ ထည့်ပါ။ Panel Watt 1–2000၊ အရေအတွက် 1–500၊ နေရောင်ချိန် 0–12 နာရီ၊ ဆုံးရှုံးမှု 0–40% ဖြစ်ရပါမည်။';
+    return;
+  }
+
+  const totalW = panelW * qty;
+  const totalKwp = totalW / 1000;
+  const dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+  totalWEl.textContent = totalW.toLocaleString('en-US') + ' W';
+  totalKwpEl.textContent = totalKwp.toFixed(2) + ' kWp';
+  dailyKwhEl.textContent = dailyKwh.toFixed(2) + ' kWh';
+  noteEl.textContent = panelW + 'W × ' + qty + ' ချပ် = ' + totalW.toLocaleString('en-US') + 'W။ နေရောင်ချိန် ' + sunHours + ' နာရီနှင့် ဆုံးရှုံးမှု ' + lossInput + '% ထည့်တွက်ထားသည်။ အမှန်တကယ်ထုတ်လုပ်မှုသည် ရာသီဥတု၊ အရိပ်ကျမှု၊ တပ်ဆင်ထောင့်နှင့် အပူချိန်အလိုက် ကွာခြားနိုင်သည်။';
+  saveAppState();
+}
+
 function calcSetup() {
   saveAppState();
 const hours = parseFloat(document.getElementById('targetHours').value) || 8;  
@@ -1374,7 +1432,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 loadHomeSetup();
 loadAppState();
 recalc();  
-calcSetup();  
+calcSetup();
+calcPanelArray();  
 loadWeatherTownships();
 renderForecast();  
 renderLive();
