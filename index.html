@@ -1,0 +1,881 @@
+<!DOCTYPE html>  <html lang="my">  
+<head>  
+<meta charset="UTF-8" />  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />  
+<meta name="theme-color" content="#0f172a" />  
+<title>Solar Backup & Load Advisor (Myanmar)</title>  
+<style>  
+  :root {  
+    --bg: #0b1120;  
+    --card: #111827;  
+    --card2: #1e293b;  
+    --border: #273549;  
+    --text: #f1f5f9;  
+    --muted: #94a3b8;  
+    --accent: #f59e0b;  
+    --accent2: #10b981;  
+    --danger: #ef4444;  
+    --info: #38bdf8;  
+  }  
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }  
+  body {  
+    margin: 0;  
+    font-family: system-ui, -apple-system, "Noto Sans Myanmar", "Padauk", sans-serif;  
+    background: var(--bg);  
+    color: var(--text);  
+    line-height: 1.55;  
+    padding-bottom: 84px;  
+  }  
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }  
+  header {  
+    background: linear-gradient(135deg, #1e293b, #0f172a);  
+    border-bottom: 1px solid var(--border);  
+    padding: 14px 16px;  
+    position: sticky;  
+    top: 0;  
+    z-index: 20;  
+  }  
+  .header-row {  
+    max-width: 680px;  
+    margin: 0 auto;  
+    display: flex;  
+    align-items: center;  
+    justify-content: space-between;  
+    gap: 10px;  
+  }  
+  h1 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fbbf24; }  
+  .subtitle { font-size: 0.78rem; color: var(--muted); }  
+  .card {  
+    background: var(--card);  
+    border: 1px solid var(--border);  
+    border-radius: 14px;  
+    padding: 14px;  
+    margin-bottom: 14px;  
+  }  
+  .card-title {  
+    font-size: 0.95rem;  
+    font-weight: 700;  
+    margin: 0 0 10px;  
+    display: flex;  
+    align-items: center;  
+    justify-content: space-between;  
+  }  
+  .presets, .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }  
+  button, select, input {  
+    font-family: inherit;  
+    color: var(--text);  
+  }  
+  .chip {  
+    background: var(--card2);  
+    border: 1px solid var(--border);  
+    border-radius: 999px;  
+    padding: 6px 12px;  
+    font-size: 0.8rem;  
+    cursor: pointer;  
+  }  
+  .chip.active {  
+    background: rgba(245, 158, 11, 0.18);  
+    border-color: var(--accent);  
+    color: #fde68a;  
+    font-weight: 600;  
+  }  
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }  
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }  
+  input[type="number"], input[type="text"], select {  
+    width: 100%;  
+    background: var(--card2);  
+    border: 1px solid var(--border);  
+    border-radius: 10px;  
+    padding: 8px 10px;  
+    font-size: 0.9rem;  
+  }  
+  input[type="range"] { width: 100%; accent-color: var(--accent); }  
+  .app-item {  
+    display: flex;  
+    align-items: center;  
+    justify-content: space-between;  
+    padding: 9px 10px;  
+    background: var(--card2);  
+    border-radius: 10px;  
+    margin-bottom: 8px;  
+    gap: 8px;  
+  }  
+  .app-name { font-size: 0.88rem; font-weight: 600; }  
+  .app-watts { font-size: 0.76rem; color: var(--muted); }  
+  .stepper { display: flex; align-items: center; gap: 8px; }  
+  .btn-step {  
+    width: 30px; height: 30px; border-radius: 8px;  
+    border: 1px solid var(--border); background: var(--card);  
+    font-size: 1rem; font-weight: 700; cursor: pointer;  
+  }  
+  .qty { min-width: 22px; text-align: center; font-weight: 700; }  
+  .hero-box {  
+    background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(16,185,129,0.12));  
+    border: 1px solid rgba(245,158,11,0.45);  
+    border-radius: 14px;  
+    padding: 14px;  
+    margin-bottom: 14px;  
+  }  
+  .hero-num { font-size: 1.65rem; font-weight: 800; color: #fbbf24; }  
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }  
+  .kpi {  
+    background: rgba(15, 23, 42, 0.7);  
+    border: 1px solid var(--border);  
+    border-radius: 10px;  
+    padding: 8px;  
+    text-align: center;  
+  }  
+  .kpi-val { font-size: 0.95rem; font-weight: 700; color: #34d399; }  
+  .kpi-lbl { font-size: 0.72rem; color: var(--muted); }  
+  .notice {  
+    background: rgba(56, 189, 248, 0.1);  
+    border-left: 3px solid var(--info);  
+    padding: 9px 12px;  
+    border-radius: 8px;  
+    font-size: 0.82rem;  
+    margin-top: 8px;  
+  }  
+  .warn {  
+    background: rgba(239, 68, 68, 0.12);  
+    border-left: 3px solid var(--danger);  
+    padding: 9px 12px;  
+    border-radius: 8px;  
+    font-size: 0.82rem;  
+    margin-top: 8px;  
+  }  
+  .btn-primary {  
+    background: var(--accent);  
+    color: #0f172a;  
+    border: none;  
+    border-radius: 10px;  
+    padding: 9px 14px;  
+    font-weight: 700;  
+    cursor: pointer;  
+    font-size: 0.85rem;  
+  }  
+  .btn-sm {  
+    background: var(--card);  
+    border: 1px solid var(--border);  
+    border-radius: 8px;  
+    padding: 5px 10px;  
+    font-size: 0.78rem;  
+    cursor: pointer;  
+  }  
+  .chat-box {  
+    background: var(--card2);  
+    border-radius: 10px;  
+    padding: 10px;  
+    min-height: 70px;  
+    max-height: 220px;  
+    overflow-y: auto;  
+    font-size: 0.84rem;  
+    margin-bottom: 8px;  
+  }  
+  .msg-ai { color: #e2e8f0; margin-bottom: 8px; }  
+  .msg-user { color: #fde68a; text-align: right; margin-bottom: 8px; }  
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }  
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }  
+  th { color: var(--muted); font-weight: 600; }  
+  .bottom-nav {  
+    position: fixed;  
+    bottom: 0; left: 0; right: 0;  
+    background: #0f172a;  
+    border-top: 1px solid var(--border);  
+    display: grid;  
+    grid-template-columns: repeat(4, 1fr);  
+    z-index: 30;  
+  }  
+  .nav-btn {  
+    background: none; border: none; padding: 8px 4px;  
+    display: flex; flex-direction: column; align-items: center; gap: 2px;  
+    font-size: 0.7rem; color: var(--muted); cursor: pointer;  
+  }  
+  .nav-btn.active { color: #fbbf24; font-weight: 700; }  
+  .hidden { display: none !important; }  
+  .modal-backdrop {  
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);  
+    display: flex; align-items: center; justify-content: center;  
+    padding: 16px; z-index: 50;  
+  }  
+  .modal-card {  
+    background: var(--card); border: 1px solid var(--border);  
+    border-radius: 16px; padding: 16px; max-width: 440px; width: 100%;  
+  }  
+</style>  
+</head>  
+<body>  
+<header>  
+  <div class="header-row">  
+    <div>  
+      <h1>☀️ ဆိုလာ အကြံပေး App</h1>  
+      <div class="subtitle">အိမ်သုံး ဘက်ထရီ၊ စနစ်တွက်ချက်မှု၊ ရာသီဥတုနှင့် Live ထိန်းချုပ်မှု</div>  
+    </div>  
+    <button class="btn-sm" onclick="openInstallModal()">📲 ဖုန်းမှာ ထည့်ရန်</button>  
+  </div>  
+</header>  <div class="container">  
+  <!-- TAB 1: BACKUP CALCULATOR -->  
+  <section id="tab-backup">  
+    <div class="hero-box">  
+      <div style="font-size:0.82rem;color:#cbd5e1;">ခန့်မှန်း ဘက်ထရီ ခံနိုင်ရည်</div>  
+      <div class="hero-num" id="backupHoursText">0.0 နာရီ</div>  
+      <div id="backupSubText" style="font-size:0.8rem;color:#cbd5e1;"></div>  
+      <div class="kpi-grid">  
+        <div class="kpi"><div class="kpi-val" id="usableWhText">0 Wh</div><div class="kpi-lbl">သုံးနိုင်စွမ်းအင်</div></div>  
+        <div class="kpi"><div class="kpi-val" id="totalLoadText">0 W</div><div class="kpi-lbl">စုစုပေါင်း ဝပ်</div></div>  
+        <div class="kpi"><div class="kpi-val" id="savingTipVal">-</div><div class="kpi-lbl">ချွေတာရင် တိုးမည်</div></div>  
+      </div>  
+      <div id="specialAlerts"></div>  
+    </div>  <div class="card">  
+  <div class="card-title">🔋 ဘက်ထရီ အချက်အလက်</div>  
+  <div class="presets">  
+    <button class="chip" onclick="applyPreset(12,100,'gel')">12V 100Ah Gel</button>  
+    <button class="chip" onclick="applyPreset(24,100,'lifepo4')">24V 100Ah LiFePO4</button>  
+    <button class="chip" onclick="applyPreset(51.2,100,'lifepo4')">48V/51.2V 100Ah</button>  
+    <button class="chip" onclick="applyPreset(51.2,300,'lifepo4')">51.2V 300Ah</button>  
+  </div>  
+  <div class="grid-2">  
+    <div><label>ဗို့အား (V)</label><input type="number" id="batV" value="24" step="0.1" oninput="recalc()"></div>  
+    <div><label>ပမာဏ (Ah)</label><input type="number" id="batAh" value="100" step="1" oninput="recalc()"></div>  
+    <div>  
+      <label>ဘက်ထရီ အမျိုးအစား</label>  
+      <select id="batType" onchange="recalc()">  
+        <option value="lifepo4">LiFePO4 (DoD 80%)</option>  
+        <option value="gel">Lead-Acid / Gel (DoD 55%)</option>  
+      </select>  
+    </div>  
+    <div>  
+      <label>အားပြည့်နှုန်း: <span id="socLabel">85%</span></label>  
+      <input type="range" id="batSoc" min="15" max="100" value="85" oninput="document.getElementById('socLabel').textContent=this.value+'%';recalc()">  
+    </div>  
+  </div>  
+  <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">  
+    <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">  
+      <input type="checkbox" id="includeIdle" checked onchange="recalc()"> Inverter Standby (25W) ထည့်တွက်မည်  
+    </label>  
+    <button class="btn-sm" onclick="saveHomeSetup()">💾 သိမ်းမည်</button>  
+  </div>  
+</div>  
+
+<div class="card">  
+  <div class="card-title">🔌 သုံးမည့် လျှပ်စစ်ပစ္စည်းများ</div>  
+  <div id="applianceList"></div>  
+  <div class="grid-2" style="margin-top:8px;">  
+    <input type="text" id="customName" placeholder="ပစ္စည်းအမည် (ဥပမာ- Laptop)">  
+    <div style="display:flex;gap:6px;">  
+      <input type="number" id="customWatt" placeholder="Watt (W)" min="1">  
+      <button class="btn-primary" onclick="addCustomAppliance()">+ ထည့်</button>  
+    </div>  
+  </div>  
+</div>  
+
+<div class="card">  
+  <div class="card-title">🤖 AI ဆိုလာ အကြံပေး</div>  
+  <div class="chip-row">  
+    <button class="chip" onclick="askBackupAI('ဒီည မနက် ၅ နာရီအထိ ဘက်ထရီခံအောင် ဘယ်လို ခွဲသုံးသင့်လဲ။')">မနက် ၅ နာရီအထိ ခွဲသုံးနည်း</button>  
+    <button class="chip" onclick="askBackupAI('အဲကွန်းနဲ့ ရေမော်တာကို ဆိုလာနဲ့ ဘယ်လို ဘေးကင်းကင်း သုံးသင့်လဲ။')">အဲကွန်း & ရေမော်တာ</button>  
+  </div>  
+  <div class="chat-box" id="backupChat">  
+    <div class="msg-ai">မင်္ဂလာပါခင်ဗျာ။ လက်ရှိ ရွေးထားတဲ့ ဘက်ထရီနဲ့ ပစ္စည်းတွေအပေါ် မူတည်ပြီး ချွေတာသုံးစွဲနည်းတွေ မေးမြန်းနိုင်ပါတယ်။</div>  
+  </div>  
+  <div style="display:flex;gap:6px;">  
+    <input type="text" id="backupInput" placeholder="မေးခွန်း ရိုက်ထည့်ပါ...">  
+    <button class="btn-primary" onclick="sendCustomBackupAI()">မေးမည်</button>  
+  </div>  
+</div>
+
+  </section>    <!-- TAB 2: NEW SETUP PLANNER -->    <section id="tab-setup" class="hidden">  
+    <div class="hero-box">  
+      <div style="font-size:0.82rem;color:#cbd5e1;">အသစ်တပ်ဆင်ရန် ခန့်မှန်းစနစ်နှင့် ကုန်ကျစရိတ်</div>  
+      <div class="hero-num" id="estCostText">0 သိန်း ကျပ်</div>  
+      <div class="kpi-grid">  
+        <div class="kpi"><div class="kpi-val" id="recInvText">-</div><div class="kpi-lbl">အင်ဗာတာ</div></div>  
+        <div class="kpi"><div class="kpi-val" id="recBatText">-</div><div class="kpi-lbl">ဘက်ထရီ</div></div>  
+        <div class="kpi"><div class="kpi-val" id="recPanelText">-</div><div class="kpi-lbl">ဆိုလာပြား (580W)</div></div>  
+      </div>  
+      <div class="notice" id="setupNotes"></div>  
+    </div>  <div class="card">  
+  <div class="card-title">🏠 လိုအပ်ချက် ရွေးချယ်ရန်</div>  
+  <div class="grid-2" style="margin-bottom:10px;">  
+    <div>  
+      <label>ညဘက် ဘက်ထရီ ခံစေချင်ချိန် (နာရီ)</label>  
+      <select id="targetHours" onchange="calcSetup()">  
+        <option value="4">၄ နာရီ</option>  
+        <option value="6">၆ နာရီ</option>  
+        <option value="8" selected>၈ နာရီ</option>  
+        <option value="12">၁၂ နာရီ</option>  
+      </select>  
+    </div>  
+    <div>  
+      <label>ဘက်ထရီ အမျိုးအစား</label>  
+      <select id="setupBatType" onchange="calcSetup()">  
+        <option value="lifepo4">LiFePO4 Lithium</option>  
+        <option value="gel">Gel / Lead-Acid</option>  
+      </select>  
+    </div>  
+  </div>  
+  <div id="setupLoadsList"></div>  
+</div>  
+
+<div class="card">  
+  <div class="card-title">💰 ခန့်မှန်း ဈေးနှုန်း ချိန်ညှိရန် (သိန်း ကျပ်)</div>  
+  <div class="grid-2">  
+    <div><label>အင်ဗာတာ (၁ လုံး)</label><input type="number" id="priceInv" value="18" step="0.5" oninput="calcSetup()"></div>  
+    <div><label>ဘက်ထရီ (၁ လုံး/pack)</label><input type="number" id="priceBat" value="25" step="0.5" oninput="calcSetup()"></div>  
+    <div><label>ဆိုလာပြား 580W (၁ ချပ်)</label><input type="number" id="pricePanel" value="4.2" step="0.1" oninput="calcSetup()"></div>  
+    <div><label>ဝါယာကြိုး / Breaker / တပ်ဆင်ခ</label><input type="number" id="priceBos" value="6" step="0.5" oninput="calcSetup()"></div>  
+  </div>  
+</div>
+
+  </section>    <!-- TAB 3: WEATHER & FORECAST -->    <section id="tab-weather" class="hidden">  
+    <div class="card">  
+      <div class="card-title">🌦️ မြို့/ဒေသနှင့် ဆိုလာပမာဏ</div>  
+      <div class="grid-2">  
+        <div>  
+          <label>မြို့ / ဒေသ</label>  
+          <select id="citySelect" onchange="renderForecast()">  
+            <option value="Yangon">ရန်ကုန် (Yangon)</option>  
+            <option value="Mandalay">မန္တလေး (Mandalay)</option>  
+            <option value="Lashio">လားရှိုး (Lashio)</option>  
+            <option value="Hsenwi">သိန္နီ (Hsenwi)</option>  
+            <option value="Taunggyi">တောင်ကြီး (Taunggyi)</option>  
+            <option value="Naypyidaw">နေပြည်တော်</option>  
+            <option value="Mawlamyine">မော်လမြိုင်</option>  
+            <option value="Sittwe">စစ်တွေ</option>  
+          </select>  
+        </div>  
+        <div>  
+          <label>ဆိုလာပြား စုစုပေါင်း (kWp)</label>  
+          <input type="number" id="solarKwp" value="3.5" step="0.1" min="0.5" oninput="renderForecast()">  
+        </div>  
+      </div>  
+      <div class="chip-row" style="margin-top:10px;margin-bottom:0;">  
+        <button class="chip active" id="mode-7d-sun" onclick="setWeatherMode('7d-sun',this)">နေပူသည့် ၇ ရက်</button>  
+        <button class="chip" id="mode-7d-rain" onclick="setWeatherMode('7d-rain',this)">မိုး/တိမ်ထူ ၇ ရက်</button>  
+        <button class="chip" id="mode-30d" onclick="setWeatherMode('30d',this)">တစ်လတာ (၃၀ ရက်)</button>  
+      </div>  
+    </div>  <div class="hero-box">  
+  <div id="forecastSummaryTitle" style="font-size:0.85rem;color:#cbd5e1;"></div>  
+  <div class="hero-num" id="forecastTotalKwh">0.0 kWh</div>  
+  <div id="forecastAdvice" class="notice"></div>  
+</div>  
+
+<div class="card">  
+  <div class="card-title" id="forecastTableTitle">📅 တစ်ပတ်တာ ခန့်မှန်းဇယား</div>  
+  <div style="overflow-x:auto;">  
+    <table>  
+      <thead>  
+        <tr><th>ရက်/ကာလ</th><th>ရာသီဥတု</th><th>နေရောင်ချိန်</th><th>ခန့်မှန်း kWh</th></tr>  
+      </thead>  
+      <tbody id="forecastBody"></tbody>  
+    </table>  
+  </div>  
+</div>
+
+  </section>    <!-- TAB 4: LIVE SYSTEM & LOAD SHEDDING -->    <section id="tab-live" class="hidden">  
+    <div class="hero-box">  
+      <div style="display:flex;justify-content:space-between;align-items:center;">  
+        <span style="font-size:0.82rem;color:#cbd5e1;">လက်ရှိ ဘက်ထရီ ခံနိုင်ချိန် (Reserve 20% ထိ)</span>  
+        <span id="liveSocBadge" style="font-weight:700;color:#34d399;">SoC 65%</span>  
+      </div>  
+      <div class="hero-num" id="liveRemainHours">0.0 နာရီ</div>  
+      <div class="kpi-grid">  
+        <div class="kpi"><div class="kpi-val" id="liveSolarW">0 W</div><div class="kpi-lbl">ဆိုလာဝင်အား</div></div>  
+        <div class="kpi"><div class="kpi-val" id="liveLoadW">0 W</div><div class="kpi-lbl">လက်ရှိ သုံးဝပ်</div></div>  
+        <div class="kpi"><div class="kpi-val" id="liveNetW">0 W</div><div class="kpi-lbl">အသားတင် (+/-)</div></div>  
+      </div>  
+      <div id="liveWarningBox"></div>  
+    </div>  <div class="card">  
+  <div class="card-title">⚡ အခြေအနေ စမ်းသပ်ရန် (Scenarios)</div>  
+  <div class="chip-row" style="margin-bottom:0;">  
+    <button class="chip" onclick="applyLiveScenario('night-low')">ညဘက် ဘက်ထရီနည်း (24%)</button>  
+    <button class="chip" onclick="applyLiveScenario('cloudy')">မိုးအုံ့နေ့ (42%)</button>  
+    <button class="chip" onclick="applyLiveScenario('sunny')">နေပူ အားပြည့် (92%)</button>  
+    <button class="chip" onclick="applyLiveScenario('heavy')">ဝန်အားများချိန် (36%)</button>  
+  </div>  
+</div>  
+
+<div class="card">  
+  <div class="card-title">  
+    <span>🔌 ဖွင့်ထားသော ပစ္စည်းများနှင့် Load Shedding</span>  
+    <button class="btn-sm" onclick="shedRecommended()">အကြံပြုအတိုင်း ပိတ်မည်</button>  
+  </div>  
+  <div id="liveLoadsContainer"></div>  
+</div>
+
+  </section>  
+</div>  <!-- INSTALL MODAL -->  <div class="modal-backdrop hidden" id="installModal" onclick="if(event.target===this)closeInstallModal()">  
+  <div class="modal-card">  
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">  
+      <strong style="color:#fbbf24;">📲 ဖုန်း Home Screen မှာ App လို ထည့်နည်း</strong>  
+      <button class="btn-sm" onclick="closeInstallModal()">✕</button>  
+    </div>  
+    <p style="font-size:0.84rem;margin:6px 0;"><strong>Android (Chrome):</strong> ညာဘက်အပေါ်ရှိ <strong>⋮ (Menu)</strong> ကိုနှိပ်ပြီး <strong>"Add to Home screen"</strong> (သို့မဟုတ် "Install app") ကို ရွေးပါ။</p>  
+    <p style="font-size:0.84rem;margin:6px 0;"><strong>iPhone (Safari):</strong> အောက်ခြေ/အပေါ်ရှိ <strong>Share (မျှဝေရန်)</strong> ခလုတ်ကိုနှိပ်ပြီး <strong>"Add to Home Screen"</strong> ကို ရွေးပါ။</p>  
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">HTML ဖိုင်ကို ဖုန်းထဲ သိမ်းပြီး browser မှ ဖွင့်၍လည်း တိုက်ရိုက် စမ်းသပ်နိုင်ပါသည်။</p>  
+  </div>  
+</div>  <!-- BOTTOM NAV -->  <nav class="bottom-nav">  
+  <button class="nav-btn active" id="nav-backup" onclick="switchTab('backup')"><span>🔋</span><span>ခံနိုင်ရည်</span></button>  
+  <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')"><span>🛠️</span><span>စနစ်တွက်ရန်</span></button>  
+  <button class="nav-btn" id="nav-weather" onclick="switchTab('weather')"><span>🌦️</span><span>ရာသီဥတု</span></button>  
+  <button class="nav-btn" id="nav-live" onclick="switchTab('live')"><span>📡</span><span>Live စနစ်</span></button>  
+</nav>  <script>  
+const defaultAppliances = [  
+  { id: 'led', name: 'LED မီးလုံး (12W)', watts: 12, qty: 4, category: 'essential' },  
+  { id: 'fan', name: 'ပန်ကာ (45W)', watts: 45, qty: 2, category: 'comfort' },  
+  { id: 'wifi', name: 'Wi-Fi Router (12W)', watts: 12, qty: 1, category: 'essential' },  
+  { id: 'tv', name: 'TV / Media (70W)', watts: 70, qty: 1, category: 'comfort' },  
+  { id: 'fridge', name: 'ရေခဲသေတ္တာ (140W)', watts: 140, qty: 0, category: 'heavy' },  
+  { id: 'ac1', name: 'အဲကွန်း 1HP Inverter (650W)', watts: 650, qty: 0, category: 'ac' },  
+  { id: 'ac15', name: 'အဲကွန်း 1.5HP Inverter (950W)', watts: 950, qty: 0, category: 'ac' },  
+  { id: 'acNon', name: 'အဲကွန်း ရိုးရိုး Non-Inv (1100W)', watts: 1100, qty: 0, category: 'ac' },  
+  { id: 'pump05', name: 'ရေမော်တာ 0.5 HP (370W)', watts: 370, qty: 0, category: 'pump' },  
+  { id: 'pump1', name: 'ရေမော်တာ 1 HP (750W)', watts: 750, qty: 0, category: 'pump' },  
+  { id: 'pump15', name: 'အဝီစိရေမော်တာ 1.5 HP (1100W)', watts: 1100, qty: 0, category: 'pump' }  
+];  
+  
+let appliances = JSON.parse(JSON.stringify(defaultAppliances));  
+let setupCounts = { led: 4, fan: 2, wifi: 1, tv: 1, fridge: 1, ac1: 0, pump1: 0 };  
+let liveState = {  
+  soc: 65,  
+  batWh: 5120,  
+  reserveSoc: 20,  
+  solarW: 420,  
+  loads: [  
+    { name: 'LED မီးလုံး (၃ လုံး)', watts: 36, on: true, priority: 3 },  
+    { name: 'Wi-Fi Router', watts: 12, on: true, priority: 3 },  
+    { name: 'ပန်ကာ (၂ လုံး)', watts: 90, on: true, priority: 2 },  
+    { name: 'TV', watts: 70, on: true, priority: 2 },  
+    { name: 'အဲကွန်း 1HP Inverter', watts: 650, on: false, priority: 1 },  
+    { name: 'ရေမော်တာ 1 HP', watts: 750, on: false, priority: 1 }  
+  ]  
+};  
+let weatherMode = '7d-sun';  
+  
+function switchTab(tab) {  
+  ['backup', 'setup', 'weather', 'live'].forEach(t => {  
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);  
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);  
+  });  
+  if (tab === 'setup') calcSetup();  
+  if (tab === 'weather') renderForecast();  
+  if (tab === 'live') renderLive();  
+}  
+  
+function applyPreset(v, ah, type) {  
+  document.getElementById('batV').value = v;  
+  document.getElementById('batAh').value = ah;  
+  document.getElementById('batType').value = type;  
+  recalc();  
+}  
+  
+function changeQty(idx, delta) {  
+  appliances[idx].qty = Math.max(0, appliances[idx].qty + delta);  
+  recalc();  
+}  
+  
+function addCustomAppliance() {  
+  const nameEl = document.getElementById('customName');  
+  const wattEl = document.getElementById('customWatt');  
+  const name = nameEl.value.trim();  
+  const watts = parseFloat(wattEl.value);  
+  if (!name || !watts || watts <= 0) return;  
+  appliances.push({ id: 'c_' + Date.now(), name: name + ' (' + watts + 'W)', watts, qty: 1, category: 'custom' });  
+  nameEl.value = '';  
+  wattEl.value = '';  
+  recalc();  
+}  
+  
+function formatHours(h) {  
+  if (!isFinite(h) || h <= 0) return '0.0 နာရီ';  
+  const hrs = Math.floor(h);  
+  const mins = Math.round((h - hrs) * 60);  
+  return hrs + ' နာရီ ' + mins + ' မိနစ်';  
+}  
+  
+function recalc() {  
+  const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);  
+  const ah = Math.max(1, parseFloat(document.getElementById('batAh').value) || 100);  
+  const type = document.getElementById('batType').value;  
+  const soc = parseFloat(document.getElementById('batSoc').value) / 100;  
+  const idleW = document.getElementById('includeIdle').checked ? 25 : 0;  
+  
+  const dod = type === 'lifepo4' ? 0.8 : 0.55;  
+  const eff = 0.88;  
+  const usableWh = v * ah * soc * dod * eff;  
+  
+  let appW = 0;  
+  let acCount = 0;  
+  let pumpCount = 0;  
+  appliances.forEach(a => {  
+    appW += a.watts * a.qty;  
+    if (a.category === 'ac') acCount += a.qty;  
+    if (a.category === 'pump') pumpCount += a.qty;  
+  });  
+  
+  const totalW = appW + idleW;  
+  const hours = totalW > 0 ? usableWh / totalW : 0;  
+  
+  document.getElementById('backupHoursText').textContent = totalW > 0 ? formatHours(hours) : 'ပစ္စည်းရွေးပါ';  
+  document.getElementById('backupSubText').textContent = `ဘက်ထရီ စွမ်းအင် ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}%`;  
+  document.getElementById('usableWhText').textContent = Math.round(usableWh) + ' Wh';  
+  document.getElementById('totalLoadText').textContent = Math.round(totalW) + ' W';  
+  
+  // Best saving suggestion  
+  let bestGain = 0;  
+  let bestLabel = '-';  
+  appliances.forEach(a => {  
+    if (a.qty > 0 && totalW - a.watts > 0) {  
+      const newH = usableWh / (totalW - a.watts);  
+      const gain = newH - hours;  
+      if (gain > bestGain) {  
+        bestGain = gain;  
+        bestLabel = a.name.split(' ')[0] + ' ၁ လုံးပိတ်ရင် +' + formatHours(gain);  
+      }  
+    }  
+  });  
+  document.getElementById('savingTipVal').textContent = bestLabel;  
+  
+  let alerts = '';  
+  if (acCount > 0) {  
+    alerts += `<div class="warn">❄️ <strong>အဲကွန်း သတိပေးချက်:</strong> အခန်းအပူချိန်ပေါ်မူတည်ပြီး ဝပ်အတက်အကျ ရှိနိုင်ပါသည်။ 26°C–27°C Eco mode ထားသုံးသင့်ပြီး အင်ဗာတာ/ဘက်ထရီ ခံနိုင်ရည်ကို သတိပြုပါ။</div>`;  
+  }  
+  if (pumpCount > 0) {  
+    alerts += `<div class="notice">💧 <strong>ရေမော်တာ သတိပေးချက်:</strong> စတင်မောင်းနှင်ချိန် ဝပ် ၂-၃ ဆခန့် မြင့်တက်နိုင်ပါသည်။ ဖြစ်နိုင်လျှင် နေ့ဘက် နေပူချိန် ဆိုလာမှ တိုက်ရိုက်ရေတင်ပါ။</div>`;  
+  }  
+  document.getElementById('specialAlerts').innerHTML = alerts;  
+  
+  renderAppliancesList();  
+}  
+  
+function renderAppliancesList() {  
+  const wrap = document.getElementById('applianceList');  
+  wrap.innerHTML = appliances.map((a, i) => `  
+    <div class="app-item">  
+      <div>  
+        <div class="app-name">${a.name}</div>  
+        <div class="app-watts">${a.watts} W တစ်ခုစီ (စုစုပေါင်း ${a.watts * a.qty} W)</div>  
+      </div>  
+      <div class="stepper">  
+        <button class="btn-step" onclick="changeQty(${i},-1)">−</button>  
+        <span class="qty">${a.qty}</span>  
+        <button class="btn-step" onclick="changeQty(${i},1)">+</button>  
+      </div>  
+    </div>  
+  `).join('');  
+}  
+  
+function saveHomeSetup() {  
+  const data = {  
+    batV: document.getElementById('batV').value,  
+    batAh: document.getElementById('batAh').value,  
+    batType: document.getElementById('batType').value,  
+    appliances  
+  };  
+  localStorage.setItem('my_solar_home_v1', JSON.stringify(data));  
+  appendChat('backupChat', '✅ လက်ရှိ ဘက်ထရီနဲ့ ပစ္စည်းစာရင်းကို ဖုန်းထဲမှာ သိမ်းဆည်းပြီးပါပြီ။', 'ai');  
+}  
+  
+function loadHomeSetup() {  
+  try {  
+    const raw = localStorage.getItem('my_solar_home_v1');  
+    if (!raw) return;  
+    const d = JSON.parse(raw);  
+    if (d.batV) document.getElementById('batV').value = d.batV;  
+    if (d.batAh) document.getElementById('batAh').value = d.batAh;  
+    if (d.batType) document.getElementById('batType').value = d.batType;  
+    if (Array.isArray(d.appliances) && d.appliances.length) appliances = d.appliances;  
+  } catch (e) {}  
+}  
+  
+function appendChat(boxId, text, role) {  
+  const box = document.getElementById(boxId);  
+  const div = document.createElement('div');  
+  div.className = role === 'user' ? 'msg-user' : 'msg-ai';  
+  div.textContent = text;  
+  box.appendChild(div);  
+  box.scrollTop = box.scrollHeight;  
+}  
+  
+function askBackupAI(q) {  
+  appendChat('backupChat', q, 'user');  
+  const totalW = parseInt(document.getElementById('totalLoadText').textContent) || 0;  
+  const usableWh = parseInt(document.getElementById('usableWhText').textContent) || 0;  
+  const reply = `လက်ရှိ သုံးဝပ် ${totalW}W နဲ့ သုံးနိုင်စွမ်းအင် ${usableWh}Wh အရ မလိုအပ်တဲ့ မီးလုံးနဲ့ TV တွေကို အိပ်ချိန်မှာ ပိတ်ထားပြီး ပန်ကာကို Low/Medium speed သုံးတာက ဘက်ထရီကို အကြာဆုံး ခံစေပါတယ်။`;  
+  setTimeout(() => appendChat('backupChat', reply, 'ai'), 250);  
+}  
+  
+function sendCustomBackupAI() {  
+  const inp = document.getElementById('backupInput');  
+  const q = inp.value.trim();  
+  if (!q) return;  
+  inp.value = '';  
+  askBackupAI(q);  
+}  
+  
+// TAB 2: SETUP PLANNER  
+const setupItems = [  
+  { key: 'led', label: 'LED မီးလုံး (12W)', w: 12 },  
+  { key: 'fan', label: 'ပန်ကာ (45W)', w: 45 },  
+  { key: 'wifi', label: 'Wi-Fi Router (12W)', w: 12 },  
+  { key: 'tv', label: 'TV (70W)', w: 70 },  
+  { key: 'fridge', label: 'ရေခဲသေတ္တာ (140W)', w: 140 },  
+  { key: 'ac1', label: 'အဲကွန်း 1HP Inverter (650W)', w: 650 },  
+  { key: 'pump1', label: 'ရေမော်တာ 1 HP (750W)', w: 750 }  
+];  
+  
+function changeSetupQty(key, delta) {  
+  setupCounts[key] = Math.max(0, (setupCounts[key] || 0) + delta);  
+  calcSetup();  
+}  
+  
+function calcSetup() {  
+  const hours = parseFloat(document.getElementById('targetHours').value) || 8;  
+  const type = document.getElementById('setupBatType').value;  
+  
+  let loadW = 0;  
+  let hasHeavy = false;  
+  setupItems.forEach(item => {  
+    const q = setupCounts[item.key] || 0;  
+    loadW += item.w * q;  
+    if (item.w >= 650 && q > 0) hasHeavy = true;  
+  });  
+  
+  const invKw = loadW > 2200 ? 5 : loadW > 1000 ? 3 : 1.5;  
+  const dod = type === 'lifepo4' ? 0.8 : 0.55;  
+  const reqWh = (loadW * hours) / (dod * 0.88);  
+  
+  let batLabel, batCount;  
+  if (invKw >= 5) {  
+    batLabel = '51.2V 100Ah LiFePO4';  
+    batCount = Math.max(1, Math.ceil(reqWh / 5120));  
+  } else if (invKw >= 3) {  
+    batLabel = type === 'lifepo4' ? '24V 100Ah LiFePO4' : '24V 150Ah Gel';  
+    batCount = Math.max(1, Math.ceil(reqWh / 2400));  
+  } else {  
+    batLabel = type === 'lifepo4' ? '12V 100Ah LiFePO4' : '12V 100Ah Gel';  
+    batCount = Math.max(1, Math.ceil(reqWh / 1200));  
+  }  
+  
+  const dailyWh = loadW * hours + (hasHeavy ? 1800 : 800);  
+  const panels = Math.max(1, Math.ceil(dailyWh / (580 * 4.2)));  
+  
+  const pInv = parseFloat(document.getElementById('priceInv').value) || 0;  
+  const pBat = parseFloat(document.getElementById('priceBat').value) || 0;  
+  const pPanel = parseFloat(document.getElementById('pricePanel').value) || 0;  
+  const pBos = parseFloat(document.getElementById('priceBos').value) || 0;  
+  
+  const totalCost = (invKw >= 5 ? pInv * 1.6 : invKw >= 3 ? pInv * 1.2 : pInv * 0.7)  
+    + pBat * batCount + pPanel * panels + pBos;  
+  
+  document.getElementById('estCostText').textContent = '~ ' + totalCost.toFixed(1) + ' သိန်း ကျပ်';  
+  document.getElementById('recInvText').textContent = invKw + ' kW';  
+  document.getElementById('recBatText').textContent = batCount + '× ' + batLabel.split(' ')[0];  
+  document.getElementById('recPanelText').textContent = panels + ' ချပ်';  
+  document.getElementById('setupNotes').textContent =  
+    `စုစုပေါင်း ဝန်အား ${loadW}W အတွက် ${hours} နာရီ ခံနိုင်ရန် အကြံပြုထားခြင်း ဖြစ်ပါသည်။ ဈေးနှုန်းများမှာ ခန့်မှန်းခြေသာ ဖြစ်ပါသည်။`;  
+  
+  document.getElementById('setupLoadsList').innerHTML = setupItems.map(item => `  
+    <div class="app-item">  
+      <div>  
+        <div class="app-name">${item.label}</div>  
+        <div class="app-watts">${item.w} W</div>  
+      </div>  
+      <div class="stepper">  
+        <button class="btn-step" onclick="changeSetupQty('${item.key}',-1)">−</button>  
+        <span class="qty">${setupCounts[item.key] || 0}</span>  
+        <button class="btn-step" onclick="changeSetupQty('${item.key}',1)">+</button>  
+      </div>  
+    </div>  
+  `).join('');  
+}  
+  
+// TAB 3: WEATHER FORECAST  
+const cityBasePsh = {  
+  Yangon: 4.4, Mandalay: 5.0, Lashio: 4.3, Hsenwi: 4.3,  
+  Taunggyi: 4.6, Naypyidaw: 4.8, Mawlamyine: 4.2, Sittwe: 4.3  
+};  
+  
+function setWeatherMode(mode, el) {  
+  weatherMode = mode;  
+  document.querySelectorAll('#tab-weather .chip').forEach(c => c.classList.remove('active'));  
+  if (el) el.classList.add('active');  
+  renderForecast();  
+}  
+  
+function renderForecast() {  
+  const city = document.getElementById('citySelect').value;  
+  const kwp = Math.max(0.5, parseFloat(document.getElementById('solarKwp').value) || 3.5);  
+  const basePsh = cityBasePsh[city] || 4.5;  
+  const tbody = document.getElementById('forecastBody');  
+  let totalKwh = 0;  
+  
+  if (weatherMode === '7d-sun' || weatherMode === '7d-rain') {  
+    const isRain = weatherMode === '7d-rain';  
+    const mults = isRain ? [0.55, 0.45, 0.65, 0.5, 0.7, 0.6, 0.75] : [1.0, 1.05, 0.95, 1.02, 0.9, 1.04, 1.0];  
+    const conds = isRain ? ['မိုးတိမ်ထူ', 'မိုးရွာနိုင်', 'တိမ်အသင့်အတင့်', 'မိုးသத்தံ', 'နေပွင့်တစ်လှည့်', 'တိမ်ထူ', 'နေရောင်ရ'] : ['နေပူ', 'နေအလွန်ပူ', 'နေပူ/တိမ်ပါး', 'နေပူ', 'တိမ်အနည်းငယ်', 'နေပူ', 'နေပူ'];  
+    const days = ['မနက်ဖြန်', '၂ ရက်မြောက်', '၃ ရက်မြောက်', '၄ ရက်မြောက်', '၅ ရက်မြောက်', '၆ ရက်မြောက်', '၇ ရက်မြောက်'];  
+  
+    tbody.innerHTML = days.map((d, i) => {  
+      const psh = +(basePsh * mults[i]).toFixed(1);  
+      const kwh = +(kwp * psh * 0.82).toFixed(1);  
+      totalKwh += kwh;  
+      return `<tr><td>${d}</td><td>${conds[i]}</td><td>${psh} ชม.</td><td><strong>${kwh} kWh</strong></td></tr>`;  
+    }).join('');  
+  
+    document.getElementById('forecastSummaryTitle').textContent = `${city} (${kwp} kWp) — ၇ ရက်တာ ခန့်မှန်းထွက်နှုန်း`;  
+    document.getElementById('forecastTotalKwh').textContent = totalKwh.toFixed(1) + ' kWh';  
+    document.getElementById('forecastAdvice').textContent = isRain  
+      ? 'မိုး/တိမ်ထူ ရက်များတွင် ဘက်ထရီ အားအပြည့်မဝင်နိုင်သဖြင့် ညဘက် ဝန်အားများသော ပစ္စည်းများကို လျှော့သုံးသင့်ပါသည်။'  
+      : 'နေရောင်ကောင်းမွန်သဖြင့် ရေမော်တာ၊ အဝတ်လျှော်စက်နှင့် ဘက်ထရီ အားသွင်းခြင်းကို နေ့လယ်ပိုင်းတွင် အဓိက ပြုလုပ်နိုင်ပါသည်။';  
+  } else {  
+    const weeks = [  
+      { label: 'ပတ် (၁) — ၁-၇ ရက်', cond: 'ရာသီဥတု အသင့်အတင့်', f: 0.95 },  
+      { label: 'ပတ် (၂) — ၈-၁၅ ရက်', cond: 'နေရောင်ကောင်း', f: 1.02 },  
+      { label: 'ပတ် (၃) — ၁၆-၂၂ ရက်', cond: 'တိမ်/လေပြေ အပြောင်းအလဲ', f: 0.88 },  
+      { label: 'ပတ် (၄) — ၂၃-၃၀ ရက်', cond: 'ပုံမှန် အခြေအနေ', f: 0.96 }  
+    ];  
+    tbody.innerHTML = weeks.map(w => {  
+      const weeklyKwh = +(kwp * basePsh * 0.82 * w.f * 7.5).toFixed(0);  
+      totalKwh += weeklyKwh;  
+      return `<tr><td>${w.label}</td><td>${w.cond}</td><td>~${(basePsh*w.f).toFixed(1)} ชม./နေ့</td><td><strong>${weeklyKwh} kWh</strong></td></tr>`;  
+    }).join('');  
+  
+    document.getElementById('forecastSummaryTitle').textContent = `${city} (${kwp} kWp) — ၃၀ ရက်တာ ခန့်မှန်းထွက်နှုန်း`;  
+    document.getElementById('forecastTotalKwh').textContent = totalKwh.toFixed(0) + ' kWh';  
+    document.getElementById('forecastAdvice').textContent =  
+      'တစ်လတာ အတွင်း တိမ်ထူသော ရက်များ ပါဝင်နိုင်သဖြင့် ဘက်ထရီ SoC ကို 20% အောက် မကျဆင်းစေရန် ထိန်းသိမ်းသင့်ပါသည်။';  
+  }  
+}  
+  
+// TAB 4: LIVE SYSTEM  
+function applyLiveScenario(sc) {  
+  if (sc === 'night-low') {  
+    liveState.soc = 24; liveState.solarW = 0;  
+    liveState.loads[0].on = true; liveState.loads[1].on = true;  
+    liveState.loads[2].on = true; liveState.loads[3].on = false;  
+    liveState.loads[4].on = false; liveState.loads[5].on = false;  
+  } else if (sc === 'cloudy') {  
+    liveState.soc = 42; liveState.solarW = 140;  
+    liveState.loads[0].on = true; liveState.loads[1].on = true;  
+    liveState.loads[2].on = true; liveState.loads[3].on = true;  
+    liveState.loads[4].on = false; liveState.loads[5].on = false;  
+  } else if (sc === 'sunny') {  
+    liveState.soc = 92; liveState.solarW = 1650;  
+    liveState.loads[0].on = true; liveState.loads[1].on = true;  
+    liveState.loads[2].on = true; liveState.loads[3].on = true;  
+    liveState.loads[4].on = true; liveState.loads[5].on = true;  
+  } else if (sc === 'heavy') {  
+    liveState.soc = 36; liveState.solarW = 180;  
+    liveState.loads[0].on = true; liveState.loads[1].on = true;  
+    liveState.loads[2].on = true; liveState.loads[3].on = true;  
+    liveState.loads[4].on = true; liveState.loads[5].on = false;  
+  }  
+  renderLive();  
+}  
+  
+function toggleLiveLoad(idx) {  
+  liveState.loads[idx].on = !liveState.loads[idx].on;  
+  renderLive();  
+}  
+  
+function shedRecommended() {  
+  liveState.loads.forEach(l => {  
+    if (l.on && l.priority === 1) l.on = false;  
+  });  
+  if (calcLiveNet() > 0) {  
+    liveState.loads.forEach(l => {  
+      if (l.on && l.priority === 2) l.on = false;  
+    });  
+  }  
+  renderLive();  
+}  
+  
+function calcLiveNet() {  
+  const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);  
+  return activeW - liveState.solarW;  
+}  
+  
+function renderLive() {  
+  const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);  
+  const netW = activeW - liveState.solarW;  
+  const availWh = Math.max(0, ((liveState.soc - liveState.reserveSoc) / 100) * liveState.batWh);  
+  
+  document.getElementById('liveSocBadge').textContent = `SoC ${liveState.soc}%`;  
+  document.getElementById('liveSolarW').textContent = liveState.solarW + ' W';  
+  document.getElementById('liveLoadW').textContent = activeW + ' W';  
+  const netEl = document.getElementById('liveNetW');  
+  if (netW > 0) {  
+    netEl.textContent = '-' + netW + ' W (ကုန်)';  
+    netEl.style.color = '#f87171';  
+    document.getElementById('liveRemainHours').textContent = formatHours(availWh / netW);  
+  } else {  
+    netEl.textContent = '+' + Math.abs(netW) + ' W (ပို)';  
+    netEl.style.color = '#34d399';  
+    document.getElementById('liveRemainHours').textContent = 'အားပြည့်/ပိုလျှံနေပါသည်';  
+  }  
+  
+  const warnBox = document.getElementById('liveWarningBox');  
+  if (liveState.soc <= 30 && netW > 0) {  
+    warnBox.innerHTML = `<div class="warn">⚠️ ဘက်ထရီအား နည်းနေပါသည်။ အဲကွန်း၊ ရေမော်တာနှင့် TV ကဲ့သို့ ဝန်အားများသော ပစ္စည်းများကို အရင်ပိတ်သင့်ပါသည်။</div>`;  
+  } else {  
+    warnBox.innerHTML = `<div class="notice">✅ Reserve 20% ထိ ထိန်းသိမ်းထားပြီး လိုအပ်သလို ပစ္စည်းများကို ပိတ်/ဖွင့် စမ်းသပ်နိုင်ပါသည်။</div>`;  
+  }  
+  
+  document.getElementById('liveLoadsContainer').innerHTML = liveState.loads.map((l, i) => {  
+    const afterW = Math.max(0, activeW - (l.on ? l.watts : 0) - liveState.solarW);  
+    const beforeH = netW > 0 ? availWh / netW : 99;  
+    const afterH = afterW > 0 ? availWh / afterW : 99;  
+    const gainText = l.on && netW > 0 ? `ပိတ်ရင် +${formatHours(Math.max(0, afterH - beforeH))}` : '';  
+    return `  
+      <div class="app-item">  
+        <div>  
+          <div class="app-name">${l.name} (${l.watts}W)</div>  
+          <div class="app-watts">${l.on ? 'ဖွင့်ထားသည်' : 'ပိတ်ထားသည်'} ${gainText ? '• ' + gainText : ''}</div>  
+        </div>  
+        <button class="btn-sm" onclick="toggleLiveLoad(${i})">${l.on ? 'ပိတ်မည်' : 'ဖွင့်မည်'}</button>  
+      </div>  
+    `;  
+  }).join('');  
+}  
+  
+function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }  
+function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }  
+  
+// PWA manifest & offline service worker via Blob URL  
+(function initPWA() {  
+  const manifest = {  
+    name: 'ဆိုလာ အကြံပေး App',  
+    short_name: 'Solar Advisor',  
+    start_url: '.',  
+    display: 'standalone',  
+    background_color: '#0b1120',  
+    theme_color: '#0f172a'  
+  };  
+  const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });  
+  const link = document.createElement('link');  
+  link.rel = 'manifest';  
+  link.href = URL.createObjectURL(mBlob);  
+  document.head.appendChild(link);  
+  
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {  
+    const swCode = `  
+      const CACHE = 'solar-advisor-v1';  
+      self.addEventListener('install', e => {  
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));  
+      });  
+      self.addEventListener('fetch', e => {  
+        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));  
+      });  
+    `;  
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });  
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});  
+  }  
+})();  
+  
+loadHomeSetup();  
+recalc();  
+calcSetup();  
+renderForecast();  
+renderLive();  
+</script>  </body>  
+</html>  
