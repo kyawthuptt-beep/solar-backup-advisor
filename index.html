@@ -416,6 +416,31 @@
       </div>  
       <div id="liveWarningBox"></div>  
     </div>  <div class="card">  
+  <div class="card">
+  <div class="card-title">🔗 အင်ဗာတာ ချိတ်ဆက်မှု (Connection Setup)</div>
+  <div class="notice">ဤအဆင့်သည် ချိတ်ဆက်မှုပရိုဖိုင်နှင့် Manual Telemetry ကို ပြင်ဆင်ပေးသည်။ အမှန်တကယ် အလိုအလျောက်ဖတ်ရှုရန် မော်ဒယ်နှင့် ဆက်သွယ်ရေး Protocol ကိုက်ညီသော Adapter/Gateway လိုအပ်သည်။</div>
+  <div class="grid-2" style="margin-top:10px;">
+    <div><label>အင်ဗာတာ Brand</label><select id="invBrand"><option value="Growatt">Growatt</option><option value="Felicity">Felicity Solar</option><option value="Deye">Deye</option><option value="Voltronic">Voltronic / Axpert</option><option value="Solis">Solis</option><option value="GoodWe">GoodWe</option><option value="Other">အခြား Brand</option></select></div>
+    <div><label>ဆက်သွယ်ရေးနည်းလမ်း</label><select id="invInterface"><option value="wifi">Wi-Fi / Dongle</option><option value="lan">LAN / Ethernet</option><option value="rs485">RS485</option><option value="modbus-tcp">Modbus TCP</option><option value="usb">USB / Serial</option><option value="bluetooth">Bluetooth</option><option value="cloud">Vendor Cloud API</option><option value="manual">Manual သာ</option></select></div>
+    <div style="grid-column:1/-1"><label>အင်ဗာတာ မော်ဒယ်အမည်</label><input type="text" id="invModel" placeholder="ဥပမာ - Growatt 6kW မော်ဒယ်အပြည့်အစုံ"></div>
+    <div><label>Adapter / Dongle ရှိပါသလား</label><select id="invAdapter"><option value="unknown">မသိသေးပါ</option><option value="yes">ရှိသည်</option><option value="no">မရှိပါ</option></select></div>
+    <div><label>ချိတ်ဆက်မှုအခြေအနေ</label><div id="invConnectionStatus" class="app-watts" style="padding:9px 0;">Profile မသတ်မှတ်ရသေးပါ</div></div>
+  </div>
+  <button class="btn-primary" style="margin-top:10px;" onclick="saveInverterConnection()">ပရိုဖိုင် သိမ်းမည်</button>
+  <div id="invConnectionAdvice" class="notice" style="margin-top:10px;">မော်ဒယ်နှင့် Interface ကို ရွေးပြီး သိမ်းပါ။</div>
+</div>
+
+<div class="card">
+  <div class="card-title">📟 Manual Telemetry (လက်ရှိဖတ်ရှုတန်ဖိုး ထည့်ရန်)</div>
+  <div class="notice">အင်ဗာတာမျက်နှာပြင် သို့မဟုတ် App မှ ဖတ်ထားသော တန်ဖိုးများကို ကိုယ်တိုင်ထည့်နိုင်သည်။ ဤအချက်အလက်များသည် Device မှ အလိုအလျောက်ရယူထားခြင်း မဟုတ်ပါ။</div>
+  <div class="grid-2" style="margin-top:10px;">
+    <div><label>Battery SOC (%)</label><input type="number" id="manualSoc" min="0" max="100" value="65"></div>
+    <div><label>Solar ဝင်အား (W)</label><input type="number" id="manualSolarW" min="0" value="420"></div>
+  </div>
+  <button class="btn-primary" style="margin-top:10px;" onclick="applyManualTelemetry()">တန်ဖိုးများ အသုံးပြုမည်</button>
+  <div id="manualTelemetryStatus" class="app-watts" style="margin-top:8px;">လက်ရှိ Demo တန်ဖိုးများကို ပြသနေသည်။</div>
+</div>
+
   <div class="card-title">⚡ အခြေအနေ စမ်းသပ်ရန် (Scenarios)</div>  
   <div class="chip-row" style="margin-bottom:0;">  
     <button class="chip" onclick="applyLiveScenario('night-low')">ညဘက် ဘက်ထရီနည်း (24%)</button>  
@@ -531,6 +556,8 @@ let liveState = {
     { name: 'ရေမော်တာ 1 HP', watts: 750, on: false, priority: 1 }  
   ]  
 };  
+let inverterConnection = { brand: 'Growatt', interface: 'wifi', model: '', adapter: 'unknown', saved: false };
+let manualTelemetry = false;
 let weatherMode = '7d';  
   
 function switchTab(tab) {  
@@ -748,7 +775,9 @@ function saveAppState() {
         solarLossPercent: document.getElementById('solarLossPercent')?.value,
         mode: weatherMode
       },
-      liveState
+      liveState,
+      inverterConnection,
+      manualTelemetry
     };
     localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
   } catch (error) {
@@ -789,6 +818,10 @@ function loadAppState() {
     const weather = state.weather || {};
     ['solarKwp','solarLossPercent'].forEach(id => setValue(id, weather[id]));
     if (weather.mode && ['7d','16d','30d'].includes(weather.mode)) weatherMode = weather.mode;
+    if (state.inverterConnection && typeof state.inverterConnection === 'object') {
+      inverterConnection = { ...inverterConnection, ...state.inverterConnection };
+    }
+    manualTelemetry = !!state.manualTelemetry;
     if (state.liveState && typeof state.liveState === 'object') {
       liveState = { ...liveState, ...state.liveState };
       if (Array.isArray(state.liveState.loads)) liveState.loads = state.liveState.loads;
@@ -1190,6 +1223,51 @@ const location = getSelectedWeatherLocation();
 }
 
 // TAB 4: LIVE SYSTEM  
+function renderInverterConnection() {
+  const setValue = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && value !== undefined && value !== null) el.value = value;
+  };
+  setValue('invBrand', inverterConnection.brand);
+  setValue('invInterface', inverterConnection.interface);
+  setValue('invModel', inverterConnection.model);
+  setValue('invAdapter', inverterConnection.adapter);
+  const status = document.getElementById('invConnectionStatus');
+  const advice = document.getElementById('invConnectionAdvice');
+  if (!status || !advice) return;
+  status.textContent = inverterConnection.saved ? 'ပရိုဖိုင် သိမ်းပြီး • အလိုအလျောက် မချိတ်ဆက်ရသေးပါ' : 'Profile မသတ်မှတ်ရသေးပါ';
+  advice.textContent = inverterConnection.saved
+    ? inverterConnection.brand + ' ' + (inverterConnection.model || 'မော်ဒယ်မသတ်မှတ်ရသေး') + ' • ' + inverterConnection.interface + '။ အမှန်တကယ်ဖတ်ရှုရန် သင့်မော်ဒယ်အတွက် ကိုက်ညီသော Adapter/Protocol ကို အတည်ပြုရန် လိုအပ်သည်။'
+    : 'မော်ဒယ်နှင့် Interface ကို ရွေးပြီး သိမ်းပါ။';
+}
+
+function saveInverterConnection() {
+  inverterConnection = {
+    brand: document.getElementById('invBrand').value,
+    interface: document.getElementById('invInterface').value,
+    model: document.getElementById('invModel').value.trim(),
+    adapter: document.getElementById('invAdapter').value,
+    saved: true
+  };
+  saveAppState();
+  renderInverterConnection();
+}
+
+function applyManualTelemetry() {
+  const soc = Number(document.getElementById('manualSoc').value);
+  const solarW = Number(document.getElementById('manualSolarW').value);
+  if (!Number.isFinite(soc) || soc < 0 || soc > 100 || !Number.isFinite(solarW) || solarW < 0) {
+    document.getElementById('manualTelemetryStatus').textContent = 'SOC ကို 0–100% နှင့် Solar W ကို 0 သို့မဟုတ် အထက် ထည့်ပါ။';
+    return;
+  }
+  liveState.soc = soc;
+  liveState.solarW = solarW;
+  manualTelemetry = true;
+  saveAppState();
+  renderLive();
+  document.getElementById('manualTelemetryStatus').textContent = 'Manual တန်ဖိုး အသုံးပြုပြီး • SOC ' + soc + '% • Solar ' + solarW + ' W';
+}
+
 function applyLiveScenario(sc) {  
   if (sc === 'night-low') {  
     liveState.soc = 24; liveState.solarW = 0;  
@@ -1299,6 +1377,12 @@ recalc();
 calcSetup();  
 loadWeatherTownships();
 renderForecast();  
-renderLive();  
+renderLive();
+renderInverterConnection();
+if (manualTelemetry) {
+  document.getElementById('manualSoc').value = liveState.soc;
+  document.getElementById('manualSolarW').value = liveState.solarW;
+  document.getElementById('manualTelemetryStatus').textContent = 'သိမ်းထားသော Manual တန်ဖိုးများကို ပြန်တင်ထားသည်။';
+}
 </script>  </body>  
 </html>  
