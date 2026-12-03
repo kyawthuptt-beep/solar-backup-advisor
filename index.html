@@ -266,6 +266,7 @@
   <div class="grid-2" style="margin-bottom:10px;">
     <div><label>အင်ဗာတာ အမြင့်ဆုံးဝန်အား (W)</label><input type="number" id="inverterW" value="6000" min="100" step="100" onchange="recalc()"></div>
     <div><label>နေ့စဉ် ခန့်မှန်းသုံးစွဲမှု</label><div class="app-watts" id="dailyEnergyText" style="padding:10px 0;">0 kWh/နေ့</div></div>
+    <div><label>ညဘက် စွမ်းအင်လိုအပ်ချက်</label><div class="app-watts" id="nightEnergyText" style="padding:10px 0;">0 kWh/ည</div></div>
   </div>
   <div class="notice">ပစ္စည်းတစ်ခုချင်းစီ၏ အရေအတွက်၊ တစ်နေ့အသုံးပြုချိန်နှင့် နေ့/ည အသုံးပြုမှုကို ရွေးပါ။</div>
   <div id="applianceList"></div>  
@@ -555,46 +556,58 @@ function recalc() {
   const inverterW = Math.max(100, parseFloat(document.getElementById('inverterW')?.value) || 6000);
   const usableWh = v * ah * soc * (type === 'lifepo4' ? 0.8 : 0.55) * 0.88;
 
-  let dayW = 0, nightW = 0, dailyWh = 0, surgeW = 0, acCount = 0, pumpCount = 0;
+  let dayW = 0, nightW = 0, dailyWh = 0, nightEnergyWh = 0, surgeW = 0, acCount = 0, pumpCount = 0;
   appliances.forEach(a => {
     const running = a.watts * a.qty;
-    dailyWh += running * (a.hoursPerDay || 0);
+    const hours = Math.max(0, Math.min(24, Number(a.hoursPerDay) || 0));
+    dailyWh += running * hours;
     if (a.period === 'day' || a.period === 'both') dayW += running;
     if (a.period === 'night' || a.period === 'both') nightW += running;
-    // Conservative start-up allowance for motors: pumps 3x total, air conditioners 2x.
+    // For "both", split daily operating hours evenly between daytime and nighttime.
+    if (a.period === 'night') nightEnergyWh += running * hours;
+    else if (a.period === 'both') nightEnergyWh += running * hours * 0.5;
     let startExtra = 0;
     if (a.category === 'pump') { startExtra = running * 2; pumpCount += a.qty; }
-    else if (a.category === 'ac') { startExtra = running * 1; acCount += a.qty; }
+    else if (a.category === 'ac') { startExtra = running; acCount += a.qty; }
     surgeW += running + startExtra;
   });
-  const nightLoadW = nightW + idleW;
-  const totalW = nightLoadW;
-  const hours = totalW > 0 ? usableWh / totalW : 0;
-  document.getElementById('backupHoursText').textContent = totalW > 0 ? formatHours(hours) : 'ညဘက်သုံးပစ္စည်း ရွေးပါ';
-  document.getElementById('backupSubText').textContent = `ဘက်ထရီ စွမ်းအင် ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}% | ညဘက်ဝန်အား ${Math.round(nightLoadW)} W`;
+
+  const nightHoursWindow = 12;
+  const nightAvgW = nightEnergyWh / nightHoursWindow + idleW;
+  const backupHours = nightAvgW > 0 ? usableWh / nightAvgW : 0;
+  const dailyTotalWh = dailyWh + idleW * 24;
+  const nightTotalWh = nightEnergyWh + idleW * nightHoursWindow;
+
+  document.getElementById('backupHoursText').textContent = backupHours > 0 ? formatHours(backupHours) : 'ညဘက်သုံးပစ္စည်း ရွေးပါ';
+  document.getElementById('backupSubText').textContent = `ဘက်ထရီ ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}% | ညဘက်ပျမ်းမျှဝန်အား ${Math.round(nightAvgW)} W`;
   document.getElementById('usableWhText').textContent = Math.round(usableWh) + ' Wh';
-  document.getElementById('totalLoadText').textContent = Math.round(totalW) + ' W';
-  document.getElementById('dailyEnergyText').textContent = (dailyWh / 1000).toFixed(2) + ' kWh/နေ့';
+  document.getElementById('totalLoadText').textContent = Math.round(nightW + idleW) + ' W (Peak)';
+  document.getElementById('dailyEnergyText').textContent = (dailyTotalWh / 1000).toFixed(2) + ' kWh/နေ့';
+  document.getElementById('nightEnergyText').textContent = (nightTotalWh / 1000).toFixed(2) + ' kWh/ည';
 
   let bestGain = 0, bestLabel = '-';
   appliances.forEach(a => {
-    if (a.qty > 0 && (a.period === 'night' || a.period === 'both') && totalW - a.watts > 0) {
-      const gain = usableWh / (totalW - a.watts) - hours;
+    if (a.qty > 0 && a.period !== 'day' && nightEnergyWh > 0) {
+      const savedWh = a.watts * Math.min(a.qty, 1) * (a.period === 'both' ? (Number(a.hoursPerDay) || 0) * 0.5 : (Number(a.hoursPerDay) || 0));
+      const newAvgW = Math.max(0, (nightEnergyWh - savedWh) / nightHoursWindow + idleW);
+      const gain = newAvgW > 0 ? usableWh / newAvgW - backupHours : 0;
       if (gain > bestGain) { bestGain = gain; bestLabel = a.name.split(' ')[0] + ' ၁ လုံးပိတ်ရင် +' + formatHours(gain); }
     }
   });
   document.getElementById('savingTipVal').textContent = bestLabel;
 
   let alerts = '';
-  if (dayW > inverterW || nightW + idleW > inverterW) {
-    alerts += `<div class="warn">⚠️ ရွေးထားသော တစ်ချိန်တည်းသုံးဝန်အား ${Math.round(Math.max(dayW, nightW + idleW))} W သည် အင်ဗာတာ ${Math.round(inverterW)} W ထက် ကျော်နေပါသည်။ ပစ္စည်းအချို့ကို တစ်ပြိုင်နက် မဖွင့်ပါနှင့်။</div>`;
+  const peakW = Math.max(dayW, nightW + idleW);
+  if (peakW > inverterW) {
+    alerts += `<div class="warn">⚠️ တစ်ပြိုင်နက်သုံးနိုင်သော ခန့်မှန်း Peak ဝန်အား ${Math.round(peakW)} W သည် အင်ဗာတာ ${Math.round(inverterW)} W ထက် ကျော်နေပါသည်။</div>`;
   } else if (surgeW + idleW > inverterW) {
     alerts += `<div class="warn">⚠️ မော်တာ/အဲကွန်း စတင်ချိန် ခန့်မှန်း Surge ${Math.round(surgeW + idleW)} W ဖြစ်နိုင်ပြီး အင်ဗာတာ ${Math.round(inverterW)} W ကို ကျော်နိုင်ပါသည်။</div>`;
   } else {
-    alerts += `<div class="notice">အင်ဗာတာဝန်အား စစ်ဆေးပြီးပါပြီ။ ခန့်မှန်း စတင်ဝန်အား ${Math.round(surgeW + idleW)} W / ${Math.round(inverterW)} W ဖြစ်သည်။</div>`;
+    alerts += `<div class="notice">အင်ဗာတာ Peak ဝန်အား ${Math.round(peakW)} W / ${Math.round(inverterW)} W ဖြစ်သည်။ ခန့်မှန်း Surge ${Math.round(surgeW + idleW)} W ကိုလည်း စစ်ဆေးပါ။</div>`;
   }
   if (acCount > 0) alerts += '<div class="warn">❄️ အဲကွန်း၏ ဝပ်အားသည် အပူချိန်နှင့် compressor အခြေအနေပေါ်မူတည်၍ ပြောင်းလဲနိုင်ပါသည်။</div>';
   if (pumpCount > 0) alerts += '<div class="notice">💧 ရေမော်တာ စတင်ချိန် ဝန်အား ၂–၃ ဆခန့် တက်နိုင်ပါသည်။ အင်ဗာတာ၏ surge rating ကိုလည်း စစ်ဆေးပါ။</div>';
+  alerts += '<div class="notice">တွက်ချက်မှုသည် ရွေးထားသော အသုံးပြုချိန်ကို အခြေခံထားသော ခန့်မှန်းချက်ဖြစ်သည်။ "နေ့/ည" ကို တစ်ဝက်စီ ခွဲတွက်ထားပြီး အမှန်တကယ် backup သည် ဝန်အားပြောင်းလဲမှု၊ ဘက်ထရီအခြေအနေနှင့် အပူချိန်ပေါ်မူတည်ပါသည်။</div>';
   document.getElementById('specialAlerts').innerHTML = alerts;
   renderAppliancesList();
 }
