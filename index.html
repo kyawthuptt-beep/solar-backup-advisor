@@ -1149,6 +1149,7 @@ async function fetchWeatherForecast() {
       if (!data.daily || !Array.isArray(data.daily.time) || !data.daily.time.length) throw new Error('Weather data unavailable');
       if (requestId !== weatherRequestId) return;
       weatherData = data.daily;
+      calcPanelArray();
       try {
         localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), daily: data.daily }));
       } catch (storageError) {
@@ -1163,6 +1164,7 @@ async function fetchWeatherForecast() {
         const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         if (saved && saved.daily && saved.daily.time) {
           weatherData = saved.daily;
+          calcPanelArray();
           const savedDate = new Date(saved.savedAt || 0);
           status.textContent = '🟠 ' + city + ' အတွက် Offline သိမ်းထားသောဒေတာ • ' + savedDate.toLocaleString('my-MM');
         } else {
