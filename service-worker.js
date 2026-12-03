@@ -1,4 +1,4 @@
-const CACHE_NAME = "solar-backup-advisor-v7";
+const CACHE_NAME = "solar-backup-advisor-v8";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
