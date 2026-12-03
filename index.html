@@ -382,7 +382,7 @@
     <div><label>Reserve ထားမည့် အား</label><div class="app-watts" id="batteryReserveText">20%</div></div>
     <div><label>လက်ရှိအားမှ Reserve အထိ သုံးနိုင်စွမ်းအင်</label><div class="app-watts" id="batteryAvailableText">-- kWh</div></div>
     <div><label>လက်ရှိအသုံးပြုမှုဖြင့် ခံနိုင်ချိန်</label><div class="app-watts" id="batteryAutonomyText">--</div></div>
-    <div><label>မနက်ဖြန် Solar ခန့်မှန်း</label><div class="app-watts" id="batteryTomorrowSolarText">-- kWh</div></div>
+    <div><label>နောက်တစ်ရက် Solar ခန့်မှန်း</label><div class="app-watts" id="batteryTomorrowSolarText">-- kWh</div></div>
     <div><label>မနက်ဖြန် အသားတင် စွမ်းအင်</label><div class="app-watts" id="batteryTomorrowNetText">-- kWh</div></div>
     <div><label>Solar ပြန်အားဖြည့်နိုင်မှု</label><div class="app-watts" id="batteryRechargeText">ဒေတာစောင့်ဆိုင်းနေသည်</div></div>
   </div>
@@ -1068,8 +1068,8 @@ function updateSmartBatteryForecast(days = []) {
   const availableKwh = capacityKwh * Math.max(0, soc - reserve) / 100 * 0.88;
   const dailyLoad = Math.max(0, dailyEnergyWhEstimate / 1000);
   const autonomy = dailyLoad > 0 ? availableKwh / dailyLoad * 24 : 0;
-  const tomorrow = days[0];
-  const tomorrowSolar = tomorrow ? tomorrow.solarKwh : null;
+  const nextDay = days[1] || days[0];
+  const tomorrowSolar = nextDay ? nextDay.solarKwh : null;
   const net = tomorrowSolar === null ? null : tomorrowSolar - dailyLoad;
   const fmt = n => Number.isFinite(n) ? n.toFixed(2) + ' kWh' : '-- kWh';
   document.getElementById('batteryReserveText').textContent = reserve + '% (' + (type === 'lifepo4' ? 'LiFePO4' : 'Gel') + ')';
@@ -1090,7 +1090,7 @@ function updateSmartBatteryForecast(days = []) {
     advice.textContent = '⚠️ Battery သည် Reserve အဆင့်သို့ ရောက်နေပါသည်။ Load လျှော့ချပြီး အားပြန်သွင်းရန် အကြံပြုပါသည်။';
     advice.className = 'warn';
   } else if (net < 0) {
-    advice.textContent = '⚠️ မနက်ဖြန် Solar ခန့်မှန်းထုတ်လုပ်မှုသည် နေ့စဉ်သုံးစွဲမှုထက် ' + fmt(Math.abs(net)) + ' နည်းနိုင်ပါသည်။ မလိုအပ်သော Load များကို လျှော့ပြီး Reserve ' + reserve + '% ကို ထိန်းထားပါ။';
+    advice.textContent = '⚠️ နောက်တစ်ရက် Solar ခန့်မှန်းထုတ်လုပ်မှုသည် နေ့စဉ်သုံးစွဲမှုထက် ' + fmt(Math.abs(net)) + ' နည်းနိုင်ပါသည်။ မလိုအပ်သော Load များကို လျှော့ပြီး Reserve ' + reserve + '% ကို ထိန်းထားပါ။';
     advice.className = 'warn';
   } else {
     advice.textContent = '✅ မနက်ဖြန် Solar ခန့်မှန်းထုတ်လုပ်မှုက နေ့စဉ် Load ကို ဖြည့်ဆည်းနိုင်ဖွယ်ရှိသည်။ Battery အားပြည့်မည်ဟု အာမမခံနိုင်ပါ။';
