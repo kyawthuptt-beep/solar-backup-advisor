@@ -568,7 +568,8 @@ function updateApplianceSetting(idx, field, value) {
 }
 
 function recalc() {
-  const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);
+  saveAppState();
+const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);
   const ah = Math.max(1, parseFloat(document.getElementById('batAh').value) || 100);
   const type = document.getElementById('batType').value;
   const soc = parseFloat(document.getElementById('batSoc').value) / 100;
@@ -699,6 +700,92 @@ function loadHomeSetup() {
   } catch (e) {}  
 }  
   
+// Save app settings locally so the calculator remains ready offline.
+const APP_STATE_KEY = 'solar_backup_advisor_state_v1';
+
+function saveAppState() {
+  try {
+    const state = {
+      savedAt: Date.now(),
+      battery: {
+        batV: document.getElementById('batV')?.value,
+        batAh: document.getElementById('batAh')?.value,
+        batType: document.getElementById('batType')?.value,
+        batSoc: document.getElementById('batSoc')?.value,
+        includeIdle: document.getElementById('includeIdle')?.checked,
+        inverterW: document.getElementById('inverterW')?.value
+      },
+      appliances,
+      setupCounts,
+      setup: {
+        targetHours: document.getElementById('targetHours')?.value,
+        setupBatType: document.getElementById('setupBatType')?.value,
+        priceInv: document.getElementById('priceInv')?.value,
+        priceBat: document.getElementById('priceBat')?.value,
+        pricePanel: document.getElementById('pricePanel')?.value,
+        priceBos: document.getElementById('priceBos')?.value
+      },
+      weather: {
+        region: document.getElementById('regionSelect')?.value,
+        city: document.getElementById('weatherCitySelect')?.value,
+        solarKwp: document.getElementById('solarKwp')?.value,
+        solarLossPercent: document.getElementById('solarLossPercent')?.value,
+        mode: weatherMode
+      },
+      liveState
+    };
+    localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn('App settings could not be saved:', error);
+  }
+}
+
+function loadAppState() {
+  try {
+    const state = JSON.parse(localStorage.getItem(APP_STATE_KEY) || 'null');
+    if (!state) return null;
+    const setValue = (id, value) => {
+      const el = document.getElementById(id);
+      if (el && value !== undefined && value !== null) el.value = value;
+    };
+    const battery = state.battery || {};
+    ['batV','batAh','batType','batSoc','inverterW'].forEach(id => setValue(id, battery[id]));
+    if (battery.includeIdle !== undefined) {
+      document.getElementById('includeIdle').checked = !!battery.includeIdle;
+    }
+    if (Array.isArray(state.appliances) && state.appliances.length) {
+      const savedById = new Map(state.appliances.filter(a => a && a.id).map(a => [a.id, a]));
+      const catalogIds = new Set(defaultAppliances.map(a => a.id));
+      appliances = defaultAppliances.map(item => ({
+        ...item,
+        ...(savedById.get(item.id) || {}),
+        name: item.name
+      }));
+      state.appliances.forEach(item => {
+        if (item?.id && !catalogIds.has(item.id)) appliances.push(item);
+      });
+    }
+    if (state.setupCounts && typeof state.setupCounts === 'object') {
+      setupCounts = { ...setupCounts, ...state.setupCounts };
+    }
+    const setup = state.setup || {};
+    ['targetHours','setupBatType','priceInv','priceBat','pricePanel','priceBos'].forEach(id => setValue(id, setup[id]));
+    const weather = state.weather || {};
+    ['solarKwp','solarLossPercent'].forEach(id => setValue(id, weather[id]));
+    if (weather.mode && ['7d','16d','30d'].includes(weather.mode)) weatherMode = weather.mode;
+    if (state.liveState && typeof state.liveState === 'object') {
+      liveState = { ...liveState, ...state.liveState };
+      if (Array.isArray(state.liveState.loads)) liveState.loads = state.liveState.loads;
+    }
+    const socLabel = document.getElementById('socLabel');
+    if (socLabel) socLabel.textContent = (battery.batSoc || 85) + '%';
+    return weather;
+  } catch (error) {
+    console.warn('Saved app settings could not be restored:', error);
+    return null;
+  }
+}
+
 function appendChat(boxId, text, role) {  
   const box = document.getElementById(boxId);  
   const div = document.createElement('div');  
@@ -740,8 +827,9 @@ function changeSetupQty(key, delta) {
   calcSetup();  
 }  
   
-function calcSetup() {  
-  const hours = parseFloat(document.getElementById('targetHours').value) || 8;  
+function calcSetup() {
+  saveAppState();
+const hours = parseFloat(document.getElementById('targetHours').value) || 8;  
   const type = document.getElementById('setupBatType').value;  
   
   let loadW = 0;  
@@ -822,7 +910,17 @@ async function loadWeatherTownships() {
     });
     Object.values(weatherLocations).forEach(items => items.sort((a, b) => a.en.localeCompare(b.en)));
     weatherTownshipsLoaded = true;
+    const savedLocation = loadAppState();
+    if (savedLocation?.region && weatherLocations[savedLocation.region]) {
+      document.getElementById('regionSelect').value = savedLocation.region;
+    }
     updateWeatherCityOptions(false);
+    if (savedLocation?.city) {
+      const citySelect = document.getElementById('weatherCitySelect');
+      if ([...citySelect.options].some(option => option.value === savedLocation.city)) {
+        citySelect.value = savedLocation.city;
+      }
+    }
     status.textContent = 'မြန်မာနိုင်ငံ မြို့နယ် ' + dataset.locations.length + ' ခု၏ ကိုဩဒိနိတ်ဒေတာ အသင့်ဖြစ်ပါပြီ';
     fetchWeatherForecast();
   } catch (error) {
@@ -944,7 +1042,8 @@ async function fetchWeatherForecast() {
 }
 
 function renderForecast() {
-  const location = getSelectedWeatherLocation();
+  saveAppState();
+const location = getSelectedWeatherLocation();
   const city = location ? location.name : 'မြို့ မရွေးရသေးပါ';
   const kwp = Math.max(0.1, parseFloat(document.getElementById('solarKwp').value) || 3.5);
   const lossInput = document.getElementById('solarLossPercent');
@@ -1078,8 +1177,9 @@ function calcLiveNet() {
   return activeW - liveState.solarW;  
 }  
   
-function renderLive() {  
-  const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);  
+function renderLive() {
+  saveAppState();
+const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);  
   const netW = activeW - liveState.solarW;  
   const availWh = Math.max(0, ((liveState.soc - liveState.reserveSoc) / 100) * liveState.batWh);  
   
@@ -1133,7 +1233,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 }  
   
-loadHomeSetup();  
+loadHomeSetup();
+loadAppState();
 recalc();  
 calcSetup();  
 loadWeatherTownships();
