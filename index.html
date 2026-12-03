@@ -376,6 +376,20 @@
   <div id="forecastAdvice" class="notice"></div>  
 </div>  
 
+<div class="card" id="smartBatteryForecast">
+  <div class="card-title">🔋 Smart Battery အကြံပြုချက်</div>
+  <div class="grid-2">
+    <div><label>Reserve ထားမည့် အား</label><div class="app-watts" id="batteryReserveText">20%</div></div>
+    <div><label>လက်ရှိအားမှ Reserve အထိ သုံးနိုင်စွမ်းအင်</label><div class="app-watts" id="batteryAvailableText">-- kWh</div></div>
+    <div><label>လက်ရှိအသုံးပြုမှုဖြင့် ခံနိုင်ချိန်</label><div class="app-watts" id="batteryAutonomyText">--</div></div>
+    <div><label>မနက်ဖြန် Solar ခန့်မှန်း</label><div class="app-watts" id="batteryTomorrowSolarText">-- kWh</div></div>
+    <div><label>မနက်ဖြန် အသားတင် စွမ်းအင်</label><div class="app-watts" id="batteryTomorrowNetText">-- kWh</div></div>
+    <div><label>Solar ပြန်အားဖြည့်နိုင်မှု</label><div class="app-watts" id="batteryRechargeText">ဒေတာစောင့်ဆိုင်းနေသည်</div></div>
+  </div>
+  <div id="batteryForecastAdvice" class="notice" style="margin-top:10px;">Battery နှင့် Solar ဒေတာကို အခြေခံ၍ အကြံပြုချက် ပြသပါမည်။</div>
+  <small style="color:#94a3b8;display:block;margin-top:8px;">ခန့်မှန်းချက်သာဖြစ်သည်။ Solar ထုတ်လုပ်မှု၊ အိမ်သုံးဝန်အား၊ အပူချိန်နှင့် Battery အိုမင်းမှုကြောင့် အမှန်တကယ်ရလဒ် ကွာခြားနိုင်သည်။</small>
+</div>
+
 <div class="card">  
   <div class="card-title" id="forecastTableTitle">📅 တစ်ပတ်တာ ခန့်မှန်းဇယား</div>  
   <div style="overflow-x:auto;">  
@@ -575,7 +589,8 @@ const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);
   const soc = parseFloat(document.getElementById('batSoc').value) / 100;
   const idleW = document.getElementById('includeIdle').checked ? 25 : 0;
   const inverterW = Math.max(100, parseFloat(document.getElementById('inverterW')?.value) || 6000);
-  const usableWh = v * ah * soc * (type === 'lifepo4' ? 0.8 : 0.55) * 0.88;
+  const reserveSoc = type === 'lifepo4' ? 20 : 45;
+  const usableWh = v * ah * Math.max(0, soc - reserveSoc / 100) * 0.88;
 
   let dayW = 0, nightW = 0, dailyWh = 0, nightEnergyWh = 0, surgeW = 0, acCount = 0, pumpCount = 0;
   appliances.forEach(a => {
@@ -600,11 +615,12 @@ const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);
   const nightTotalWh = nightEnergyWh + idleW * nightHoursWindow;
 
   document.getElementById('backupHoursText').textContent = backupHours > 0 ? formatHours(backupHours) : 'ညဘက်သုံးပစ္စည်း ရွေးပါ';
-  document.getElementById('backupSubText').textContent = `ဘက်ထရီ ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}% | ညဘက်ပျမ်းမျှဝန်အား ${Math.round(nightAvgW)} W`;
+  document.getElementById('backupSubText').textContent = `ဘက်ထရီ ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}% | Reserve ${reserveSoc}% | ညဘက်ပျမ်းမျှဝန်အား ${Math.round(nightAvgW)} W`;
   document.getElementById('usableWhText').textContent = Math.round(usableWh) + ' Wh';
   document.getElementById('totalLoadText').textContent = Math.round(nightW + idleW) + ' W (Peak)';
   document.getElementById('dailyEnergyText').textContent = (dailyTotalWh / 1000).toFixed(2) + ' kWh/နေ့';
   document.getElementById('nightEnergyText').textContent = (nightTotalWh / 1000).toFixed(2) + ' kWh/ည';
+  dailyEnergyWhEstimate = dailyTotalWh;
 
   let bestGain = 0, bestLabel = '-';
   appliances.forEach(a => {
@@ -955,6 +971,7 @@ function getSelectedWeatherLocation() {
   } : null;
 }
 
+let dailyEnergyWhEstimate = 0;
 let weatherData = null;
 let weatherFetchPromise = null;
 let weatherRequestId = 0;
@@ -1041,6 +1058,46 @@ async function fetchWeatherForecast() {
   return weatherFetchPromise;
 }
 
+function updateSmartBatteryForecast(days = []) {
+  const v = Math.max(1, Number(document.getElementById('batV')?.value) || 12);
+  const ah = Math.max(1, Number(document.getElementById('batAh')?.value) || 100);
+  const type = document.getElementById('batType')?.value || 'lifepo4';
+  const soc = Math.min(100, Math.max(0, Number(document.getElementById('batSoc')?.value) || 0));
+  const reserve = type === 'lifepo4' ? 20 : 45;
+  const capacityKwh = v * ah / 1000;
+  const availableKwh = capacityKwh * Math.max(0, soc - reserve) / 100 * 0.88;
+  const dailyLoad = Math.max(0, dailyEnergyWhEstimate / 1000);
+  const autonomy = dailyLoad > 0 ? availableKwh / dailyLoad * 24 : 0;
+  const tomorrow = days[0];
+  const tomorrowSolar = tomorrow ? tomorrow.solarKwh : null;
+  const net = tomorrowSolar === null ? null : tomorrowSolar - dailyLoad;
+  const fmt = n => Number.isFinite(n) ? n.toFixed(2) + ' kWh' : '-- kWh';
+  document.getElementById('batteryReserveText').textContent = reserve + '% (' + (type === 'lifepo4' ? 'LiFePO4' : 'Gel') + ')';
+  document.getElementById('batteryAvailableText').textContent = fmt(availableKwh);
+  document.getElementById('batteryAutonomyText').textContent = dailyLoad > 0 ? formatHours(autonomy) : 'Load မရှိသေးပါ';
+  document.getElementById('batteryTomorrowSolarText').textContent = tomorrowSolar === null ? '-- kWh' : fmt(tomorrowSolar);
+  document.getElementById('batteryTomorrowNetText').textContent = net === null ? '-- kWh' : (net >= 0 ? '+' : '') + fmt(net);
+  const recharge = document.getElementById('batteryRechargeText');
+  const advice = document.getElementById('batteryForecastAdvice');
+  if (tomorrowSolar === null) {
+    recharge.textContent = 'ရာသီဥတုဒေတာလိုအပ်သည်';
+    advice.textContent = 'Solar ခန့်မှန်းချက်ရရှိပါက နေ့စဉ်သုံးစွဲမှုနှင့် နှိုင်းယှဉ်ပြီး Battery Reserve အကြံပြုပါမည်။';
+    advice.className = 'notice';
+    return;
+  }
+  recharge.textContent = net >= 0 ? 'နေ့စဉ် Load ကို ဖြည့်ဆည်းနိုင်ဖွယ်ရှိ' : 'ခန့်မှန်းလိုအပ်ချက် ' + fmt(Math.abs(net));
+  if (availableKwh <= 0) {
+    advice.textContent = '⚠️ Battery သည် Reserve အဆင့်သို့ ရောက်နေပါသည်။ Load လျှော့ချပြီး အားပြန်သွင်းရန် အကြံပြုပါသည်။';
+    advice.className = 'warn';
+  } else if (net < 0) {
+    advice.textContent = '⚠️ မနက်ဖြန် Solar ခန့်မှန်းထုတ်လုပ်မှုသည် နေ့စဉ်သုံးစွဲမှုထက် ' + fmt(Math.abs(net)) + ' နည်းနိုင်ပါသည်။ မလိုအပ်သော Load များကို လျှော့ပြီး Reserve ' + reserve + '% ကို ထိန်းထားပါ။';
+    advice.className = 'warn';
+  } else {
+    advice.textContent = '✅ မနက်ဖြန် Solar ခန့်မှန်းထုတ်လုပ်မှုက နေ့စဉ် Load ကို ဖြည့်ဆည်းနိုင်ဖွယ်ရှိသည်။ Battery အားပြည့်မည်ဟု အာမမခံနိုင်ပါ။';
+    advice.className = 'notice';
+  }
+}
+
 function renderForecast() {
   saveAppState();
 const location = getSelectedWeatherLocation();
@@ -1054,6 +1111,7 @@ const location = getSelectedWeatherLocation();
   const total = document.getElementById('forecastTotalKwh');
   const advice = document.getElementById('forecastAdvice');
   if (!weatherData || !weatherData.time || !weatherData.shortwave_radiation_sum) {
+    updateSmartBatteryForecast([]);
     title.textContent = city + ' — ရာသီဥတုဒေတာ စောင့်ဆိုင်းနေပါသည်';
     total.textContent = '-- kWh';
     tbody.innerHTML = '<tr><td colspan="4">Internet ချိတ်ဆက်ပြီး ဒေတာရယူပါ။ Offline ဖြစ်ပါက ယခင်သိမ်းထားသောဒေတာ မရှိသေးပါ။</td></tr>';
@@ -1082,6 +1140,8 @@ const location = getSelectedWeatherLocation();
       solarKwh
     };
   });
+
+  updateSmartBatteryForecast(days);
 
   let shown = days.slice(0, weatherMode === '7d' ? 7 : 16);
   let totalKwh = shown.reduce((sum, day) => sum + day.solarKwh, 0);
