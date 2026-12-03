@@ -309,7 +309,8 @@
   <div class="grid-2">
     <div><label>Panel တစ်ချပ် Watt (W)</label><input type="number" id="panelUnitW" min="1" max="2000" step="1" value="590" oninput="calcPanelArray()"></div>
     <div><label>Panel အရေအတွက် (ချပ်)</label><input type="number" id="panelQty" min="1" max="500" step="1" value="8" oninput="calcPanelArray()"></div>
-    <div><label>တစ်နေ့ ပျမ်းမျှ နေရောင်ချိန် (နာရီ)</label><input type="number" id="panelSunHours" min="0.1" max="12" step="0.1" value="4.2" oninput="calcPanelArray()"></div>
+    <div><label>တစ်နေ့ ပျမ်းမျှ နေရောင်ချိန် (နာရီ) • Manual</label><input type="number" id="panelSunHours" min="0.1" max="12" step="0.1" value="4.2" oninput="calcPanelArray()"></div>
+    <div><label>ရာသီဥတုအလိုက် တွက်ချက်ရန်</label><select id="panelWeatherMode" onchange="calcPanelArray()"><option value="manual">Manual နေရောင်ချိန်</option><option value="today">ယနေ့ ရာသီဥတု</option><option value="tomorrow">မနက်ဖြန် ရာသီဥတု</option><option value="7day">နောက် ၇ ရက် ပျမ်းမျှ</option></select></div>
     <div><label>စနစ်ဆုံးရှုံးမှု (%)</label><input type="number" id="panelLossPercent" min="0" max="40" step="1" value="18" oninput="calcPanelArray()"></div>
   </div>
   <div class="hero-box" style="margin-top:12px;margin-bottom:0;">
@@ -782,6 +783,7 @@ function saveAppState() {
         panelUnitW: document.getElementById('panelUnitW')?.value,
         panelQty: document.getElementById('panelQty')?.value,
         panelSunHours: document.getElementById('panelSunHours')?.value,
+        panelWeatherMode: document.getElementById('panelWeatherMode')?.value,
         panelLossPercent: document.getElementById('panelLossPercent')?.value
       },
       setup: {
@@ -818,7 +820,7 @@ function loadAppState() {
       if (el && value !== undefined && value !== null) el.value = value;
     };
     const panelCalculator = state.panelCalculator || {};
-    ['panelUnitW','panelQty','panelSunHours','panelLossPercent'].forEach(id => setValue(id, panelCalculator[id]));
+    ['panelUnitW','panelQty','panelSunHours','panelWeatherMode','panelLossPercent'].forEach(id => setValue(id, panelCalculator[id]));
     const battery = state.battery || {};
     ['batV','batAh','batType','batSoc','inverterW'].forEach(id => setValue(id, battery[id]));
     if (battery.includeIdle !== undefined) {
@@ -905,7 +907,8 @@ function changeSetupQty(key, delta) {
 function calcPanelArray() {
   const panelW = Number(document.getElementById('panelUnitW')?.value);
   const qty = Number(document.getElementById('panelQty')?.value);
-  const sunHours = Number(document.getElementById('panelSunHours')?.value);
+  const manualSunHours = Number(document.getElementById('panelSunHours')?.value);
+  const weatherMode = document.getElementById('panelWeatherMode')?.value || 'manual';
   const lossInput = Number(document.getElementById('panelLossPercent')?.value);
   const totalWEl = document.getElementById('panelTotalW');
   const totalKwpEl = document.getElementById('panelTotalKwp');
@@ -914,7 +917,7 @@ function calcPanelArray() {
 
   const valid = Number.isFinite(panelW) && panelW > 0 && panelW <= 2000
     && Number.isInteger(qty) && qty > 0 && qty <= 500
-    && Number.isFinite(sunHours) && sunHours > 0 && sunHours <= 12
+    && Number.isFinite(manualSunHours) && manualSunHours > 0 && manualSunHours <= 12
     && Number.isFinite(lossInput) && lossInput >= 0 && lossInput <= 40;
   if (!valid) {
     totalWEl.textContent = '-- W';
@@ -926,11 +929,40 @@ function calcPanelArray() {
 
   const totalW = panelW * qty;
   const totalKwp = totalW / 1000;
-  const dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+  let sunHours = manualSunHours;
+  let dailyKwh;
+  let weatherNote = 'Manual နေရောင်ချိန် ' + manualSunHours.toFixed(1) + ' နာရီဖြင့် တွက်ထားသည်။';
+
+  if (weatherMode !== 'manual') {
+    if (!weatherData || !Array.isArray(weatherData.time) || !Array.isArray(weatherData.shortwave_radiation_sum)) {
+      weatherNote = 'ရာသီဥတုဒေတာ မရရှိသေးပါ။ Internet ချိတ်ပြီး Weather tab မှ ဒေတာရယူပါ။ ယခု Manual ' + manualSunHours.toFixed(1) + ' နာရီဖြင့် တွက်ထားသည်။';
+      dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+    } else {
+      let indices = [];
+      if (weatherMode === 'today') indices = [0];
+      else if (weatherMode === 'tomorrow') indices = [1];
+      else indices = weatherData.time.slice(0, 7).map((_, i) => i);
+      indices = indices.filter(i => i < weatherData.time.length && Number.isFinite(Number(weatherData.shortwave_radiation_sum[i])));
+      if (!indices.length) {
+        weatherNote = 'ရွေးထားသော ရက်အတွက် Solar Radiation ဒေတာ မရှိပါ။ Manual နေရောင်ချိန်ဖြင့် တွက်ထားသည်။';
+        dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+      } else {
+        const avgRadiation = indices.reduce((sum, i) => sum + Math.max(0, Number(weatherData.shortwave_radiation_sum[i]) || 0), 0) / indices.length;
+        sunHours = avgRadiation / 3.6;
+        dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+        const label = weatherMode === 'today' ? 'ယနေ့' : weatherMode === 'tomorrow' ? 'မနက်ဖြန်' : 'နောက် ၇ ရက် ပျမ်းမျှ';
+        const actualSun = indices.reduce((sum, i) => sum + (Number(weatherData.sunshine_duration?.[i]) || 0) / 3600, 0) / indices.length;
+        weatherNote = label + ' • Solar Radiation မှတွက်သော Peak Sun Hours ' + sunHours.toFixed(2) + ' နာရီ/နေ့ • နေရောင်မြင်ရချိန် ' + actualSun.toFixed(1) + ' နာရီ/နေ့။ မြို့နယ် Weather forecast ဒေတာကို အသုံးပြုထားသည်။';
+      }
+    }
+  } else {
+    dailyKwh = totalKwp * sunHours * (1 - lossInput / 100);
+  }
+
   totalWEl.textContent = totalW.toLocaleString('en-US') + ' W';
   totalKwpEl.textContent = totalKwp.toFixed(2) + ' kWp';
   dailyKwhEl.textContent = dailyKwh.toFixed(2) + ' kWh';
-  noteEl.textContent = panelW + 'W × ' + qty + ' ချပ် = ' + totalW.toLocaleString('en-US') + 'W။ နေရောင်ချိန် ' + sunHours + ' နာရီနှင့် ဆုံးရှုံးမှု ' + lossInput + '% ထည့်တွက်ထားသည်။ အမှန်တကယ်ထုတ်လုပ်မှုသည် ရာသီဥတု၊ အရိပ်ကျမှု၊ တပ်ဆင်ထောင့်နှင့် အပူချိန်အလိုက် ကွာခြားနိုင်သည်။';
+  noteEl.textContent = panelW + 'W × ' + qty + ' ချပ် = ' + totalW.toLocaleString('en-US') + 'W။ ' + weatherNote + ' စနစ်ဆုံးရှုံးမှု ' + lossInput + '% ထည့်တွက်ထားသည်။ ခန့်မှန်းချက်သာဖြစ်ပြီး အရိပ်ကျမှု၊ တပ်ဆင်ထောင့်၊ အပူချိန်နှင့် တကယ့်ရာသီဥတုအလိုက် ကွာခြားနိုင်သည်။';
   saveAppState();
 }
 
