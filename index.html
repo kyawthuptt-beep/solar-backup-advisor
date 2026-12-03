@@ -2,7 +2,9 @@
 <head>  
 <meta charset="UTF-8" />  
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />  
-<meta name="theme-color" content="#0f172a" />  
+<meta name="theme-color" content="#0f172a" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />  
 <title>Solar Backup & Load Advisor (Myanmar)</title>  
 <style>  
   :root {  
@@ -841,36 +843,14 @@ function renderLive() {
 function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }  
 function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }  
   
-// PWA manifest & offline service worker via Blob URL  
-(function initPWA() {  
-  const manifest = {  
-    name: 'ဆိုလာ အကြံပေး App',  
-    short_name: 'Solar Advisor',  
-    start_url: '.',  
-    display: 'standalone',  
-    background_color: '#0b1120',  
-    theme_color: '#0f172a'  
-  };  
-  const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });  
-  const link = document.createElement('link');  
-  link.rel = 'manifest';  
-  link.href = URL.createObjectURL(mBlob);  
-  document.head.appendChild(link);  
-  
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {  
-    const swCode = `  
-      const CACHE = 'solar-advisor-v1';  
-      self.addEventListener('install', e => {  
-        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));  
-      });  
-      self.addEventListener('fetch', e => {  
-        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));  
-      });  
-    `;  
-    const swBlob = new Blob([swCode], { type: 'application/javascript' });  
-    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});  
-  }  
-})();  
+// Static PWA manifest and offline service worker
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(error => {
+      console.warn("Service worker registration failed:", error);
+    });
+  });
+}  
   
 loadHomeSetup();  
 recalc();  
