@@ -431,7 +431,17 @@
   <button class="nav-btn" id="nav-live" onclick="switchTab('live')"><span>📡</span><span>Live စနစ်</span></button>  
 </nav>  <script>  
 const defaultAppliances = [  
-  { id: 'led', name: 'LED Bulb / Tube (LED မီးလုံး/မီးချောင်း)', watts: 12, qty: 4, category: 'essential' },  
+  { id: 'led-5w', name: 'LED မီးလုံး 5W', watts: 5, qty: 0, category: 'essential' },
+  { id: 'led-10w', name: 'LED မီးလုံး 10W', watts: 10, qty: 0, category: 'essential' },
+  { id: 'led-15w', name: 'LED မီးလုံး 15W', watts: 15, qty: 0, category: 'essential' },
+  { id: 'led-20w', name: 'LED မီးလုံး 20W', watts: 20, qty: 0, category: 'essential' },
+  { id: 'led-30w', name: 'LED မီးလုံး 30W', watts: 30, qty: 0, category: 'essential' },
+  { id: 'led-40w', name: 'LED မီးလုံး 40W', watts: 40, qty: 0, category: 'essential' },
+  { id: 'led-50w', name: 'LED မီးလုံး 50W', watts: 50, qty: 0, category: 'essential' },
+  { id: 'led-60w', name: 'LED မီးလုံး 60W', watts: 60, qty: 0, category: 'essential' },
+  { id: 'led-80w', name: 'LED မီးလုံး 80W', watts: 80, qty: 0, category: 'essential' },
+  { id: 'led-100w', name: 'LED မီးလုံး 100W', watts: 100, qty: 0, category: 'essential' },
+  { id: 'led', name: 'LED မီးလုံး 12W (အဟောင်းစာရင်း)', watts: 12, qty: 4, category: 'essential' },  
   { id: 'fan', name: 'Fan (ပန်ကာ)', watts: 45, qty: 2, category: 'comfort' },  
   { id: 'wifi', name: 'Wi-Fi Router (ဝိုင်ဖိုင်စက်)', watts: 12, qty: 1, category: 'essential' },  
   { id: 'tv', name: 'TV / Media (တီဗီ/မီဒီယာစက်)', watts: 70, qty: 1, category: 'comfort' },  
@@ -466,7 +476,10 @@ const defaultAppliances = [
   
 // Usage defaults can be changed per appliance by the user.
 const usageDefaults = {
-  led: [6, 'night'], fan: [8, 'night'], wifi: [24, 'both'], tv: [4, 'night'],
+  'led-5w': [6, 'night'], 'led-10w': [6, 'night'], 'led-15w': [6, 'night'],
+  'led-20w': [6, 'night'], 'led-30w': [6, 'night'], 'led-40w': [6, 'night'],
+  'led-50w': [6, 'night'], 'led-60w': [6, 'night'], 'led-80w': [6, 'night'],
+  'led-100w': [6, 'night'], led: [6, 'night'], fan: [8, 'night'], wifi: [24, 'both'], tv: [4, 'night'],
   fridge: [8, 'both'], ac1: [6, 'night'], ac15: [6, 'night'], acNon: [6, 'night'],
   pump05: [1, 'day'], pump1: [1, 'day'], pump15: [1, 'day'],
   cctv: [24, 'both'], dvr: [24, 'both'], onu: [24, 'both'],
