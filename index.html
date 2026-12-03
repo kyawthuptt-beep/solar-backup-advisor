@@ -422,37 +422,37 @@
   <button class="nav-btn" id="nav-live" onclick="switchTab('live')"><span>📡</span><span>Live စနစ်</span></button>  
 </nav>  <script>  
 const defaultAppliances = [  
-  { id: 'led', name: 'LED မီးလုံး (12W)', watts: 12, qty: 4, category: 'essential' },  
-  { id: 'fan', name: 'ပန်ကာ (45W)', watts: 45, qty: 2, category: 'comfort' },  
-  { id: 'wifi', name: 'Wi-Fi Router (12W)', watts: 12, qty: 1, category: 'essential' },  
-  { id: 'tv', name: 'TV / Media (70W)', watts: 70, qty: 1, category: 'comfort' },  
-  { id: 'fridge', name: 'ရေခဲသေတ္တာ (140W)', watts: 140, qty: 0, category: 'heavy' },  
-  { id: 'ac1', name: 'အဲကွန်း 1HP Inverter (650W)', watts: 650, qty: 0, category: 'ac' },  
-  { id: 'ac15', name: 'အဲကွန်း 1.5HP Inverter (950W)', watts: 950, qty: 0, category: 'ac' },  
-  { id: 'acNon', name: 'အဲကွန်း ရိုးရိုး Non-Inv (1100W)', watts: 1100, qty: 0, category: 'ac' },  
-  { id: 'pump05', name: 'ရေမော်တာ 0.5 HP (370W)', watts: 370, qty: 0, category: 'pump' },  
-  { id: 'pump1', name: 'ရေမော်တာ 1 HP (750W)', watts: 750, qty: 0, category: 'pump' },  
-  { id: 'pump15', name: 'အဝီစိရေမော်တာ 1.5 HP (1100W)', watts: 1100, qty: 0, category: 'pump' },
-  { id: 'cctv', name: 'CCTV Camera (8W)', watts: 8, qty: 0, category: 'security' },
-  { id: 'dvr', name: 'DVR / NVR Recorder (15W)', watts: 15, qty: 0, category: 'security' },
-  { id: 'onu', name: 'Fiber ONU / Modem (10W)', watts: 10, qty: 0, category: 'essential' },
-  { id: 'rice', name: 'ထမင်းပေါင်းအိုး (700W)', watts: 700, qty: 0, category: 'kitchen' },
-  { id: 'electric-pan', name: 'လျှပ်စစ်ဒယ်အိုး (1200W)', watts: 1200, qty: 0, category: 'kitchen' },
-  { id: 'induction', name: 'Induction Cooker (1800W)', watts: 1800, qty: 0, category: 'kitchen' },
-  { id: 'kettle', name: 'ရေနွေးအိုး (1500W)', watts: 1500, qty: 0, category: 'kitchen' },
-  { id: 'microwave', name: 'Microwave (1200W)', watts: 1200, qty: 0, category: 'kitchen' },
-  { id: 'airfryer', name: 'Air Fryer (1500W)', watts: 1500, qty: 0, category: 'kitchen' },
-  { id: 'blender', name: 'Blender / အသီးဖျော်စက် (300W)', watts: 300, qty: 0, category: 'kitchen' },
-  { id: 'freezer', name: 'Freezer (200W)', watts: 200, qty: 0, category: 'heavy' },
-  { id: 'washer', name: 'အဝတ်လျှော်စက် (500W)', watts: 500, qty: 0, category: 'heavy' },
-  { id: 'water-purifier', name: 'ရေသန့်စက် (50W)', watts: 50, qty: 0, category: 'essential' },
-  { id: 'iron', name: 'မီးပူ (1000W)', watts: 1000, qty: 0, category: 'heavy' },
-  { id: 'hair-dryer', name: 'ဆံပင်အခြောက်ခံစက် (1200W)', watts: 1200, qty: 0, category: 'heavy' },
-  { id: 'vacuum', name: 'Vacuum Cleaner (800W)', watts: 800, qty: 0, category: 'heavy' },
-  { id: 'laptop', name: 'Laptop (65W)', watts: 65, qty: 0, category: 'electronics' },
-  { id: 'desktop', name: 'Desktop Computer (200W)', watts: 200, qty: 0, category: 'electronics' },
-  { id: 'printer', name: 'Printer (300W)', watts: 300, qty: 0, category: 'electronics' },
-  { id: 'phone-charger', name: 'ဖုန်းအားသွင်းစက် (10W)', watts: 10, qty: 0, category: 'electronics' }  
+  { id: 'led', name: 'LED Bulb / Tube (LED မီးလုံး/မီးချောင်း)', watts: 12, qty: 4, category: 'essential' },  
+  { id: 'fan', name: 'Fan (ပန်ကာ)', watts: 45, qty: 2, category: 'comfort' },  
+  { id: 'wifi', name: 'Wi-Fi Router (ဝိုင်ဖိုင်စက်)', watts: 12, qty: 1, category: 'essential' },  
+  { id: 'tv', name: 'TV / Media (တီဗီ/မီဒီယာစက်)', watts: 70, qty: 1, category: 'comfort' },  
+  { id: 'fridge', name: 'Refrigerator (ရေခဲသေတ္တာ)', watts: 140, qty: 0, category: 'heavy' },  
+  { id: 'ac1', name: '1HP Inverter Air Conditioner (အဲကွန်း ၁ HP အင်ဗာတာ)', watts: 650, qty: 0, category: 'ac' },  
+  { id: 'ac15', name: '1.5HP Inverter Air Conditioner (အဲကွန်း ၁.၅ HP အင်ဗာတာ)', watts: 950, qty: 0, category: 'ac' },  
+  { id: 'acNon', name: 'Non-Inverter Air Conditioner (အဲကွန်း ရိုးရိုး)', watts: 1100, qty: 0, category: 'ac' },  
+  { id: 'pump05', name: '0.5HP Water Pump (ရေမော်တာ ၀.၅ HP)', watts: 370, qty: 0, category: 'pump' },  
+  { id: 'pump1', name: '1HP Water Pump (ရေမော်တာ ၁ HP)', watts: 750, qty: 0, category: 'pump' },  
+  { id: 'pump15', name: '1.5HP Deep-Well Pump (အဝီစိရေမော်တာ ၁.၅ HP)', watts: 1100, qty: 0, category: 'pump' },
+  { id: 'cctv', name: 'CCTV Camera (လုံခြုံရေးကင်မရာ)', watts: 8, qty: 0, category: 'security' },
+  { id: 'dvr', name: 'DVR / NVR Recorder (ကင်မရာမှတ်တမ်းတင်စက်)', watts: 15, qty: 0, category: 'security' },
+  { id: 'onu', name: 'Fiber ONU / Modem (ဖိုင်ဘာအင်တာနက်စက်)', watts: 10, qty: 0, category: 'essential' },
+  { id: 'rice', name: 'Rice Cooker (ထမင်းပေါင်းအိုး)', watts: 700, qty: 0, category: 'kitchen' },
+  { id: 'electric-pan', name: 'Electric Pan (လျှပ်စစ်ဒယ်အိုး)', watts: 1200, qty: 0, category: 'kitchen' },
+  { id: 'induction', name: 'Induction Cooker (အင်ဒတ်ရှင်လျှပ်စစ်မီးဖို)', watts: 1800, qty: 0, category: 'kitchen' },
+  { id: 'kettle', name: 'Electric Kettle (လျှပ်စစ်ရေနွေးအိုး)', watts: 1500, qty: 0, category: 'kitchen' },
+  { id: 'microwave', name: 'Microwave Oven (မိုက်ခရိုဝေ့မီးဖို)', watts: 1200, qty: 0, category: 'kitchen' },
+  { id: 'airfryer', name: 'Air Fryer (လေပူကြော်စက်)', watts: 1500, qty: 0, category: 'kitchen' },
+  { id: 'blender', name: 'Blender (အသီးဖျော်စက်)', watts: 300, qty: 0, category: 'kitchen' },
+  { id: 'freezer', name: 'Freezer (အအေးခန်းသေတ္တာ)', watts: 200, qty: 0, category: 'heavy' },
+  { id: 'washer', name: 'Washing Machine (အဝတ်လျှော်စက်)', watts: 500, qty: 0, category: 'heavy' },
+  { id: 'water-purifier', name: 'Water Purifier (ရေသန့်စက်)', watts: 50, qty: 0, category: 'essential' },
+  { id: 'iron', name: 'Electric Iron (မီးပူ)', watts: 1000, qty: 0, category: 'heavy' },
+  { id: 'hair-dryer', name: 'Hair Dryer (ဆံပင်အခြောက်ခံစက်)', watts: 1200, qty: 0, category: 'heavy' },
+  { id: 'vacuum', name: 'Vacuum Cleaner (ဖုန်စုပ်စက်)', watts: 800, qty: 0, category: 'heavy' },
+  { id: 'laptop', name: 'Laptop (လက်ပ်တော့ကွန်ပျူတာ)', watts: 65, qty: 0, category: 'electronics' },
+  { id: 'desktop', name: 'Desktop Computer (စားပွဲတင်ကွန်ပျူတာ)', watts: 200, qty: 0, category: 'electronics' },
+  { id: 'printer', name: 'Printer (ပရင်တာ)', watts: 300, qty: 0, category: 'electronics' },
+  { id: 'phone-charger', name: 'Phone Charger (ဖုန်းအားသွင်းစက်)', watts: 10, qty: 0, category: 'electronics' }  
 ];  
   
 let appliances = JSON.parse(JSON.stringify(defaultAppliances));  
@@ -610,7 +610,9 @@ function loadHomeSetup() {
       const savedById = new Map(d.appliances.map(a => [a.id, a]));
       appliances = defaultAppliances.map(item => ({
         ...item,
-        ...(savedById.get(item.id) || {})
+        ...(savedById.get(item.id) || {}),
+        // Keep the latest bilingual catalog label while preserving saved settings.
+        name: item.name
       }));
       const catalogIds = new Set(defaultAppliances.map(item => item.id));
       d.appliances.forEach(item => {
