@@ -102,6 +102,9 @@
     margin-bottom: 8px;  
     gap: 8px;  
   }  
+  .app-controls { display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:7px; max-width:300px; }
+  .app-controls label { font-size:0.68rem; margin:0 0 3px; }
+  .app-controls input, .app-controls select { width:100%; min-width:0; padding:6px; font-size:0.78rem; }
   .app-name { font-size: 0.88rem; font-weight: 600; }  
   .app-watts { font-size: 0.76rem; color: var(--muted); }  
   .stepper { display: flex; align-items: center; gap: 8px; }  
@@ -259,7 +262,12 @@
 </div>  
 
 <div class="card">  
-  <div class="card-title">🔌 သုံးမည့် လျှပ်စစ်ပစ္စည်းများ</div>  
+  <div class="card-title">🔌 သုံးမည့် လျှပ်စစ်ပစ္စည်းများ</div>
+  <div class="grid-2" style="margin-bottom:10px;">
+    <div><label>အင်ဗာတာ အမြင့်ဆုံးဝန်အား (W)</label><input type="number" id="inverterW" value="6000" min="100" step="100" onchange="recalc()"></div>
+    <div><label>နေ့စဉ် ခန့်မှန်းသုံးစွဲမှု</label><div class="app-watts" id="dailyEnergyText" style="padding:10px 0;">0 kWh/နေ့</div></div>
+  </div>
+  <div class="notice">ပစ္စည်းတစ်ခုချင်းစီ၏ အရေအတွက်၊ တစ်နေ့အသုံးပြုချိန်နှင့် နေ့/ည အသုံးပြုမှုကို ရွေးပါ။</div>
   <div id="applianceList"></div>  
   <div class="grid-2" style="margin-top:8px;">  
     <input type="text" id="customName" placeholder="ပစ္စည်းအမည် (ဥပမာ- Laptop)">  
@@ -455,6 +463,24 @@ const defaultAppliances = [
   { id: 'phone-charger', name: 'Phone Charger (ဖုန်းအားသွင်းစက်)', watts: 10, qty: 0, category: 'electronics' }  
 ];  
   
+// Usage defaults can be changed per appliance by the user.
+const usageDefaults = {
+  led: [6, 'night'], fan: [8, 'night'], wifi: [24, 'both'], tv: [4, 'night'],
+  fridge: [8, 'both'], ac1: [6, 'night'], ac15: [6, 'night'], acNon: [6, 'night'],
+  pump05: [1, 'day'], pump1: [1, 'day'], pump15: [1, 'day'],
+  cctv: [24, 'both'], dvr: [24, 'both'], onu: [24, 'both'],
+  rice: [1, 'day'], 'electric-pan': [1, 'day'], induction: [1, 'day'],
+  kettle: [0.5, 'day'], microwave: [0.5, 'day'], airfryer: [1, 'day'],
+  blender: [0.25, 'day'], freezer: [8, 'both'], washer: [1, 'day'],
+  'water-purifier': [2, 'both'], iron: [0.5, 'day'], 'hair-dryer': [0.25, 'day'],
+  vacuum: [0.5, 'day'], laptop: [5, 'both'], desktop: [4, 'both'],
+  printer: [0.25, 'day'], 'phone-charger': [2, 'both']
+};
+defaultAppliances.forEach(a => {
+  const d = usageDefaults[a.id] || [1, 'both'];
+  a.hoursPerDay = d[0];
+  a.period = d[1];
+});
 let appliances = JSON.parse(JSON.stringify(defaultAppliances));  
 let setupCounts = { led: 4, fan: 2, wifi: 1, tv: 1, fridge: 1, ac1: 0, pump1: 0 };  
 let liveState = {  
@@ -501,7 +527,7 @@ function addCustomAppliance() {
   const name = nameEl.value.trim();  
   const watts = parseFloat(wattEl.value);  
   if (!name || !watts || watts <= 0) return;  
-  appliances.push({ id: 'c_' + Date.now(), name: name + ' (' + watts + 'W)', watts, qty: 1, category: 'custom' });  
+  appliances.push({ id: 'c_' + Date.now(), name: name + ' (' + watts + 'W)', watts, qty: 1, category: 'custom', hoursPerDay: 1, period: 'both' });  
   nameEl.value = '';  
   wattEl.value = '';  
   recalc();  
@@ -514,78 +540,90 @@ function formatHours(h) {
   return hrs + ' နာရီ ' + mins + ' မိနစ်';  
 }  
   
-function recalc() {  
-  const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);  
-  const ah = Math.max(1, parseFloat(document.getElementById('batAh').value) || 100);  
-  const type = document.getElementById('batType').value;  
-  const soc = parseFloat(document.getElementById('batSoc').value) / 100;  
-  const idleW = document.getElementById('includeIdle').checked ? 25 : 0;  
-  
-  const dod = type === 'lifepo4' ? 0.8 : 0.55;  
-  const eff = 0.88;  
-  const usableWh = v * ah * soc * dod * eff;  
-  
-  let appW = 0;  
-  let acCount = 0;  
-  let pumpCount = 0;  
-  appliances.forEach(a => {  
-    appW += a.watts * a.qty;  
-    if (a.category === 'ac') acCount += a.qty;  
-    if (a.category === 'pump') pumpCount += a.qty;  
-  });  
-  
-  const totalW = appW + idleW;  
-  const hours = totalW > 0 ? usableWh / totalW : 0;  
-  
-  document.getElementById('backupHoursText').textContent = totalW > 0 ? formatHours(hours) : 'ပစ္စည်းရွေးပါ';  
-  document.getElementById('backupSubText').textContent = `ဘက်ထရီ စွမ်းအင် ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}%`;  
-  document.getElementById('usableWhText').textContent = Math.round(usableWh) + ' Wh';  
-  document.getElementById('totalLoadText').textContent = Math.round(totalW) + ' W';  
-  
-  // Best saving suggestion  
-  let bestGain = 0;  
-  let bestLabel = '-';  
-  appliances.forEach(a => {  
-    if (a.qty > 0 && totalW - a.watts > 0) {  
-      const newH = usableWh / (totalW - a.watts);  
-      const gain = newH - hours;  
-      if (gain > bestGain) {  
-        bestGain = gain;  
-        bestLabel = a.name.split(' ')[0] + ' ၁ လုံးပိတ်ရင် +' + formatHours(gain);  
-      }  
-    }  
-  });  
-  document.getElementById('savingTipVal').textContent = bestLabel;  
-  
-  let alerts = '';  
-  if (acCount > 0) {  
-    alerts += `<div class="warn">❄️ <strong>အဲကွန်း သတိပေးချက်:</strong> အခန်းအပူချိန်ပေါ်မူတည်ပြီး ဝပ်အတက်အကျ ရှိနိုင်ပါသည်။ 26°C–27°C Eco mode ထားသုံးသင့်ပြီး အင်ဗာတာ/ဘက်ထရီ ခံနိုင်ရည်ကို သတိပြုပါ။</div>`;  
-  }  
-  if (pumpCount > 0) {  
-    alerts += `<div class="notice">💧 <strong>ရေမော်တာ သတိပေးချက်:</strong> စတင်မောင်းနှင်ချိန် ဝပ် ၂-၃ ဆခန့် မြင့်တက်နိုင်ပါသည်။ ဖြစ်နိုင်လျှင် နေ့ဘက် နေပူချိန် ဆိုလာမှ တိုက်ရိုက်ရေတင်ပါ။</div>`;  
-  }  
-  document.getElementById('specialAlerts').innerHTML = alerts;  
-  
-  renderAppliancesList();  
-}  
-  
-function renderAppliancesList() {  
-  const wrap = document.getElementById('applianceList');  
-  wrap.innerHTML = appliances.map((a, i) => `  
-    <div class="app-item">  
-      <div>  
-        <div class="app-name">${a.name}</div>  
-        <div class="app-watts">${a.watts} W တစ်ခုစီ (စုစုပေါင်း ${a.watts * a.qty} W)</div>  
-      </div>  
-      <div class="stepper">  
-        <button class="btn-step" onclick="changeQty(${i},-1)">−</button>  
-        <span class="qty">${a.qty}</span>  
-        <button class="btn-step" onclick="changeQty(${i},1)">+</button>  
-      </div>  
-    </div>  
-  `).join('');  
-}  
-  
+function updateApplianceSetting(idx, field, value) {
+  if (field === 'hoursPerDay') appliances[idx][field] = Math.max(0, Math.min(24, parseFloat(value) || 0));
+  else appliances[idx][field] = value;
+  recalc();
+}
+
+function recalc() {
+  const v = Math.max(1, parseFloat(document.getElementById('batV').value) || 12);
+  const ah = Math.max(1, parseFloat(document.getElementById('batAh').value) || 100);
+  const type = document.getElementById('batType').value;
+  const soc = parseFloat(document.getElementById('batSoc').value) / 100;
+  const idleW = document.getElementById('includeIdle').checked ? 25 : 0;
+  const inverterW = Math.max(100, parseFloat(document.getElementById('inverterW')?.value) || 6000);
+  const usableWh = v * ah * soc * (type === 'lifepo4' ? 0.8 : 0.55) * 0.88;
+
+  let dayW = 0, nightW = 0, dailyWh = 0, surgeW = 0, acCount = 0, pumpCount = 0;
+  appliances.forEach(a => {
+    const running = a.watts * a.qty;
+    dailyWh += running * (a.hoursPerDay || 0);
+    if (a.period === 'day' || a.period === 'both') dayW += running;
+    if (a.period === 'night' || a.period === 'both') nightW += running;
+    // Conservative start-up allowance for motors: pumps 3x total, air conditioners 2x.
+    let startExtra = 0;
+    if (a.category === 'pump') { startExtra = running * 2; pumpCount += a.qty; }
+    else if (a.category === 'ac') { startExtra = running * 1; acCount += a.qty; }
+    surgeW += running + startExtra;
+  });
+  const nightLoadW = nightW + idleW;
+  const totalW = nightLoadW;
+  const hours = totalW > 0 ? usableWh / totalW : 0;
+  document.getElementById('backupHoursText').textContent = totalW > 0 ? formatHours(hours) : 'ညဘက်သုံးပစ္စည်း ရွေးပါ';
+  document.getElementById('backupSubText').textContent = `ဘက်ထရီ စွမ်းအင် ${(v*ah).toFixed(0)} Wh | လက်ရှိအား ${(soc*100).toFixed(0)}% | ညဘက်ဝန်အား ${Math.round(nightLoadW)} W`;
+  document.getElementById('usableWhText').textContent = Math.round(usableWh) + ' Wh';
+  document.getElementById('totalLoadText').textContent = Math.round(totalW) + ' W';
+  document.getElementById('dailyEnergyText').textContent = (dailyWh / 1000).toFixed(2) + ' kWh/နေ့';
+
+  let bestGain = 0, bestLabel = '-';
+  appliances.forEach(a => {
+    if (a.qty > 0 && (a.period === 'night' || a.period === 'both') && totalW - a.watts > 0) {
+      const gain = usableWh / (totalW - a.watts) - hours;
+      if (gain > bestGain) { bestGain = gain; bestLabel = a.name.split(' ')[0] + ' ၁ လုံးပိတ်ရင် +' + formatHours(gain); }
+    }
+  });
+  document.getElementById('savingTipVal').textContent = bestLabel;
+
+  let alerts = '';
+  if (dayW > inverterW || nightW + idleW > inverterW) {
+    alerts += `<div class="warn">⚠️ ရွေးထားသော တစ်ချိန်တည်းသုံးဝန်အား ${Math.round(Math.max(dayW, nightW + idleW))} W သည် အင်ဗာတာ ${Math.round(inverterW)} W ထက် ကျော်နေပါသည်။ ပစ္စည်းအချို့ကို တစ်ပြိုင်နက် မဖွင့်ပါနှင့်။</div>`;
+  } else if (surgeW + idleW > inverterW) {
+    alerts += `<div class="warn">⚠️ မော်တာ/အဲကွန်း စတင်ချိန် ခန့်မှန်း Surge ${Math.round(surgeW + idleW)} W ဖြစ်နိုင်ပြီး အင်ဗာတာ ${Math.round(inverterW)} W ကို ကျော်နိုင်ပါသည်။</div>`;
+  } else {
+    alerts += `<div class="notice">အင်ဗာတာဝန်အား စစ်ဆေးပြီးပါပြီ။ ခန့်မှန်း စတင်ဝန်အား ${Math.round(surgeW + idleW)} W / ${Math.round(inverterW)} W ဖြစ်သည်။</div>`;
+  }
+  if (acCount > 0) alerts += '<div class="warn">❄️ အဲကွန်း၏ ဝပ်အားသည် အပူချိန်နှင့် compressor အခြေအနေပေါ်မူတည်၍ ပြောင်းလဲနိုင်ပါသည်။</div>';
+  if (pumpCount > 0) alerts += '<div class="notice">💧 ရေမော်တာ စတင်ချိန် ဝန်အား ၂–၃ ဆခန့် တက်နိုင်ပါသည်။ အင်ဗာတာ၏ surge rating ကိုလည်း စစ်ဆေးပါ။</div>';
+  document.getElementById('specialAlerts').innerHTML = alerts;
+  renderAppliancesList();
+}
+
+function renderAppliancesList() {
+  const wrap = document.getElementById('applianceList');
+  wrap.innerHTML = appliances.map((a, i) => `
+    <div class="app-item">
+      <div style="flex:1;min-width:0;">
+        <div class="app-name">${a.name}</div>
+        <div class="app-watts">${a.watts} W တစ်ခုစီ (စုစုပေါင်း ${a.watts * a.qty} W)</div>
+        <div class="app-controls">
+          <div><label>တစ်နေ့အသုံးပြုချိန် (နာရီ)</label><input type="number" min="0" max="24" step="0.25" value="${a.hoursPerDay ?? 1}" onchange="updateApplianceSetting(${i},'hoursPerDay',this.value)"></div>
+          <div><label>အသုံးပြုချိန်</label><select onchange="updateApplianceSetting(${i},'period',this.value)">
+            <option value="day" ${a.period === 'day' ? 'selected' : ''}>နေ့ဘက်</option>
+            <option value="night" ${a.period === 'night' ? 'selected' : ''}>ညဘက်</option>
+            <option value="both" ${a.period === 'both' ? 'selected' : ''}>နေ့/ည</option>
+          </select></div>
+        </div>
+      </div>
+      <div class="stepper">
+        <button class="btn-step" onclick="changeQty(${i},-1)">−</button>
+        <span class="qty">${a.qty}</span>
+        <button class="btn-step" onclick="changeQty(${i},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
 function saveHomeSetup() {  
   const data = {  
     batV: document.getElementById('batV').value,  
@@ -604,7 +642,8 @@ function loadHomeSetup() {
     const d = JSON.parse(raw);  
     if (d.batV) document.getElementById('batV').value = d.batV;  
     if (d.batAh) document.getElementById('batAh').value = d.batAh;  
-    if (d.batType) document.getElementById('batType').value = d.batType;  
+    if (d.batType) document.getElementById('batType').value = d.batType;
+    if (d.inverterW) document.getElementById('inverterW').value = d.inverterW;  
     if (Array.isArray(d.appliances) && d.appliances.length) {
       // Merge saved quantities with the latest catalog without losing custom items.
       const savedById = new Map(d.appliances.map(a => [a.id, a]));
@@ -612,7 +651,9 @@ function loadHomeSetup() {
         ...item,
         ...(savedById.get(item.id) || {}),
         // Keep the latest bilingual catalog label while preserving saved settings.
-        name: item.name
+        name: item.name,
+        hoursPerDay: savedById.get(item.id)?.hoursPerDay ?? item.hoursPerDay,
+        period: savedById.get(item.id)?.period ?? item.period
       }));
       const catalogIds = new Set(defaultAppliances.map(item => item.id));
       d.appliances.forEach(item => {
