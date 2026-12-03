@@ -812,7 +812,6 @@ const weatherCities = {
 };
 let weatherData = null;
 let weatherFetchPromise = null;
-let weatherMode = '7d';
 
 function weatherDescription(code) {
   if (code === 0) return 'ကြည်လင်';
@@ -865,7 +864,7 @@ async function fetchWeatherForecast() {
       } catch (storageError) {
         console.warn('Weather cache save failed:', storageError);
       }
-      status.textContent = '🟢 တကယ့်ရာသီဥတုဒေတာ • ' + city + ' • ယခုအသစ်ယူထားသည်';
+      status.textContent = '🟢 Open-Meteo တကယ့်ရာသီဥတုဒေတာ • ' + city + ' • ယခုအသစ်ယူထားသည်';
       renderForecast();
     } catch (error) {
       console.warn('Weather forecast request failed:', error);
