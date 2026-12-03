@@ -339,29 +339,26 @@
 
   </section>    <!-- TAB 3: WEATHER & FORECAST -->    <section id="tab-weather" class="hidden">  
     <div class="card">  
-      <div class="card-title">🌦️ မြို့/ဒေသနှင့် ဆိုလာပမာဏ</div>  
+      <div class="card-title">🌦️ တိုင်းဒေသကြီး / ပြည်နယ်နှင့် ဆိုလာပမာဏ</div>  
       <div class="grid-2">  
         <div>  
-          <label>မြို့ / ဒေသ</label>  
-          <select id="citySelect" onchange="selectedWeatherPlace=null;fetchWeatherForecast()">  
-            <option value="Yangon">ရန်ကုန် (Yangon)</option>  
-            <option value="Mandalay">မန္တလေး (Mandalay)</option>  
-            <option value="Lashio">လားရှိုး (Lashio)</option>  
-            <option value="Hsenwi">သိန္နီ (Hsenwi)</option>  
-            <option value="Taunggyi">တောင်ကြီး (Taunggyi)</option>  
-            <option value="Naypyidaw">နေပြည်တော်</option>  
-            <option value="Mawlamyine">မော်လမြိုင်</option>  
-            <option value="Sittwe">စစ်တွေ</option>  
+          <label>တိုင်းဒေသကြီး / ပြည်နယ် ရွေးချယ်ရန်</label>  
+          <select id="citySelect" onchange="fetchWeatherForecast()">  
+            <option value="Kachin">ကချင်ပြည်နယ် (မြစ်ကြီးနား)</option>
+            <option value="Kayah">ကယားပြည်နယ် (လွိုင်ကော်)</option>
+            <option value="Kayin">ကရင်ပြည်နယ် (ဘားအံ)</option>
+            <option value="Chin">ချင်းပြည်နယ် (ဟားခါး)</option>
+            <option value="Sagaing">စစ်ကိုင်းတိုင်းဒေသကြီး (မုံရွာ)</option>
+            <option value="Tanintharyi">တနင်္သာရီတိုင်းဒေသကြီး (ထားဝယ်)</option>
+            <option value="Bago">ပဲခူးတိုင်းဒေသကြီး (ပဲခူး)</option>
+            <option value="Magway">မကွေးတိုင်းဒေသကြီး (မကွေး)</option>
+            <option value="Mandalay" selected>မန္တလေးတိုင်းဒေသကြီး (မန္တလေး)</option>
+            <option value="Mon">မွန်ပြည်နယ် (မော်လမြိုင်)</option>
+            <option value="Rakhine">ရခိုင်ပြည်နယ် (စစ်တွေ)</option>
+            <option value="Yangon">ရန်ကုန်တိုင်းဒေသကြီး (ရန်ကုန်)</option>
+            <option value="Shan">ရှမ်းပြည်နယ် (တောင်ကြီး)</option>
+            <option value="Ayeyarwady">ဧရာဝတီတိုင်းဒေသကြီး (ပုသိမ်)</option>
           </select>  
-        </div>
-        <div style="grid-column:1/-1;">
-          <label>အခြားမြို့ / မြို့နယ် ရှာရန်</label>
-          <div style="display:flex;gap:8px;">
-            <input type="search" id="weatherPlaceSearch" placeholder="ဥပမာ - ပြင်ဦးလွင်၊ ပုသိမ်၊ မြစ်ကြီးနား" style="flex:1;min-width:0;">
-            <button class="btn-sm" type="button" onclick="searchWeatherPlaces()">ရှာရန်</button>
-          </div>
-          <div id="weatherSearchStatus" class="app-watts" style="margin-top:6px;">မြို့အမည်ရိုက်ရှာပြီး ရွေးချယ်နိုင်ပါသည်။</div>
-          <select id="weatherSearchResults" class="hidden" style="margin-top:8px;" onchange="selectWeatherPlace(this.value)"></select>
         </div>
         <div>
           <label>ဆိုလာပြား စုစုပေါင်း (kWp)</label>  
@@ -810,71 +807,37 @@ function calcSetup() {
   
 // TAB 3: WEATHER FORECAST  
 const weatherCities = {
-  Yangon: { lat: 16.8409, lon: 96.1735 },
+  Kachin: { lat: 25.3833, lon: 97.4000 },
+  Kayah: { lat: 19.6742, lon: 97.2094 },
+  Kayin: { lat: 16.8890, lon: 97.6348 },
+  Chin: { lat: 22.6440, lon: 93.6167 },
+  Sagaing: { lat: 22.1167, lon: 95.1333 },
+  Tanintharyi: { lat: 14.0833, lon: 98.2000 },
+  Bago: { lat: 17.3367, lon: 96.4797 },
+  Magway: { lat: 20.1496, lon: 94.9325 },
   Mandalay: { lat: 21.9588, lon: 96.0891 },
-  Lashio: { lat: 22.9359, lon: 97.7498 },
-  Hsenwi: { lat: 23.8000, lon: 97.4000 },
-  Taunggyi: { lat: 20.7892, lon: 97.0378 },
-  Naypyidaw: { lat: 19.7633, lon: 96.0785 },
-  Mawlamyine: { lat: 16.4905, lon: 97.6283 },
-  Sittwe: { lat: 20.1462, lon: 92.8984 }
+  Mon: { lat: 16.4905, lon: 97.6283 },
+  Rakhine: { lat: 20.1462, lon: 92.8984 },
+  Yangon: { lat: 16.8409, lon: 96.1735 },
+  Shan: { lat: 20.7892, lon: 97.0378 },
+  Ayeyarwady: { lat: 16.7792, lon: 94.7321 }
 };
-let selectedWeatherPlace = null;
-let weatherPlaceResults = [];
-
-async function searchWeatherPlaces() {
-  const query = document.getElementById('weatherPlaceSearch').value.trim();
-  const status = document.getElementById('weatherSearchStatus');
-  const results = document.getElementById('weatherSearchResults');
-  if (query.length < 2) {
-    status.textContent = 'မြို့အမည် အနည်းဆုံး ၂ လုံး ရိုက်ထည့်ပါ။';
-    return;
-  }
-  status.textContent = 'မြို့/ဒေသ ရှာဖွေနေပါသည်...';
-  results.classList.add('hidden');
-  try {
-    const params = new URLSearchParams({ name: query, count: '15', language: 'en', format: 'json', countryCode: 'MM' });
-    const response = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + params.toString());
-    if (!response.ok) throw new Error('Geocoding API HTTP ' + response.status);
-    const data = await response.json();
-    weatherPlaceResults = (data.results || []).filter(place =>
-      place.latitude != null && place.longitude != null &&
-      (!place.country_code || place.country_code === 'MM')
-    );
-    results.innerHTML = '';
-    if (!weatherPlaceResults.length) {
-      status.textContent = 'ကိုက်ညီသော မြို့/ဒေသ မတွေ့ပါ။ အင်္ဂလိပ်အမည်ဖြင့်လည်း ရှာကြည့်ပါ။';
-      return;
-    }
-    const first = document.createElement('option');
-    first.value = '';
-    first.textContent = 'တွေ့ရှိသော မြို့/ဒေသကို ရွေးပါ';
-    results.appendChild(first);
-    weatherPlaceResults.forEach((place, index) => {
-      const option = document.createElement('option');
-      option.value = String(index);
-      option.textContent = [place.name, place.admin2, place.admin1].filter(Boolean).join('၊ ');
-      results.appendChild(option);
-    });
-    results.classList.remove('hidden');
-    status.textContent = weatherPlaceResults.length + ' နေရာ တွေ့ရှိပါသည်။ အောက်တွင် ရွေးချယ်ပါ။';
-  } catch (error) {
-    console.warn('Place search failed:', error);
-    status.textContent = 'ရှာမရပါ။ Internet ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။';
-  }
-}
-
-function selectWeatherPlace(value) {
-  if (value === '' || !weatherPlaceResults[Number(value)]) return;
-  const place = weatherPlaceResults[Number(value)];
-  selectedWeatherPlace = {
-    name: [place.name, place.admin2, place.admin1].filter(Boolean).join('၊ '),
-    lat: Number(place.latitude),
-    lon: Number(place.longitude)
-  };
-  document.getElementById('weatherSearchStatus').textContent = 'ရွေးချယ်ထားသည် - ' + selectedWeatherPlace.name;
-  fetchWeatherForecast();
-}
+const weatherCityNames = {
+  Kachin: 'ကချင်ပြည်နယ် (မြစ်ကြီးနား)',
+  Kayah: 'ကယားပြည်နယ် (လွိုင်ကော်)',
+  Kayin: 'ကရင်ပြည်နယ် (ဘားအံ)',
+  Chin: 'ချင်းပြည်နယ် (ဟားခါး)',
+  Sagaing: 'စစ်ကိုင်းတိုင်းဒေသကြီး (မုံရွာ)',
+  Tanintharyi: 'တနင်္သာရီတိုင်းဒေသကြီး (ထားဝယ်)',
+  Bago: 'ပဲခူးတိုင်းဒေသကြီး (ပဲခူး)',
+  Magway: 'မကွေးတိုင်းဒေသကြီး (မကွေး)',
+  Mandalay: 'မန္တလေးတိုင်းဒေသကြီး (မန္တလေး)',
+  Mon: 'မွန်ပြည်နယ် (မော်လမြိုင်)',
+  Rakhine: 'ရခိုင်ပြည်နယ် (စစ်တွေ)',
+  Yangon: 'ရန်ကုန်တိုင်းဒေသကြီး (ရန်ကုန်)',
+  Shan: 'ရှမ်းပြည်နယ် (တောင်ကြီး)',
+  Ayeyarwady: 'ဧရာဝတီတိုင်းဒေသကြီး (ပုသိမ်)'
+};
 
 let weatherData = null;
 let weatherFetchPromise = null;
@@ -905,10 +868,11 @@ function setWeatherMode(mode, el) {
 
 async function fetchWeatherForecast() {
   if (weatherFetchPromise) return weatherFetchPromise;
-  const city = selectedWeatherPlace ? selectedWeatherPlace.name : document.getElementById('citySelect').value;
-  const coords = selectedWeatherPlace || weatherCities[document.getElementById('citySelect').value];
+  const cityKey = document.getElementById('citySelect').value;
+  const city = weatherCityNames[cityKey] || cityKey;
+  const coords = weatherCities[cityKey];
   const status = document.getElementById('weatherStatus');
-  const cacheKey = 'solar_weather_cache_v1_' + (selectedWeatherPlace ? selectedWeatherPlace.lat.toFixed(3) + '_' + selectedWeatherPlace.lon.toFixed(3) : city);
+  const cacheKey = 'solar_weather_cache_v1_' + cityKey;
   if (!coords) return;
   status.textContent = 'ရာသီဥတုဒေတာ ရယူနေပါသည်...';
   weatherFetchPromise = (async () => {
@@ -957,7 +921,8 @@ async function fetchWeatherForecast() {
 }
 
 function renderForecast() {
-  const city = selectedWeatherPlace ? selectedWeatherPlace.name : document.getElementById('citySelect').value;
+  const cityKey = document.getElementById('citySelect').value;
+  const city = weatherCityNames[cityKey] || cityKey;
   const kwp = Math.max(0.1, parseFloat(document.getElementById('solarKwp').value) || 3.5);
   const tbody = document.getElementById('forecastBody');
   const title = document.getElementById('forecastSummaryTitle');
