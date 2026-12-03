@@ -657,7 +657,7 @@ function loadHomeSetup() {
       }));
       const catalogIds = new Set(defaultAppliances.map(item => item.id));
       d.appliances.forEach(item => {
-        if (!catalogIds.has(item.id)) appliances.push(item);
+        if (!catalogIds.has(item.id)) appliances.push({ hoursPerDay: 1, period: 'both', ...item });
       });
     }  
   } catch (e) {}  
