@@ -354,7 +354,12 @@
         <div>
           <label>ဆိုလာပြား စုစုပေါင်း (kWp)</label>  
           <input type="number" id="solarKwp" value="3.5" step="0.1" min="0.5" oninput="renderForecast()">  
-        </div>  
+        </div>
+        <div>
+          <label>စနစ်ဆုံးရှုံးမှု (%)</label>
+          <input type="number" id="solarLossPercent" value="18" step="1" min="0" max="40" oninput="renderForecast()">
+          <small style="color:#94a3b8;">ကြိုး၊ အင်ဗာတာ၊ အပူနှင့် ဖုန်မှုန့်ကြောင့် ဆုံးရှုံးမှု (ပုံမှန် ၁၈%)</small>
+        </div>
       </div>  
       <div class="chip-row" style="margin-top:10px;margin-bottom:0;">  
         <button class="chip active" id="mode-7d" onclick="setWeatherMode('7d',this)">နောက် ၇ ရက်</button>  
@@ -854,6 +859,7 @@ function getSelectedWeatherLocation() {
 
 let weatherData = null;
 let weatherFetchPromise = null;
+let weatherRequestId = 0;
 
 function weatherDescription(code) {
   if (code === 0) return 'ကြည်လင်';
@@ -880,13 +886,16 @@ function setWeatherMode(mode, el) {
 }
 
 async function fetchWeatherForecast() {
-  if (weatherFetchPromise) return weatherFetchPromise;
   const location = getSelectedWeatherLocation();
   if (!location) return;
+  const requestId = ++weatherRequestId;
   const city = location.name;
   const cacheKey = 'solar_weather_cache_v1_' + location.key;
   const status = document.getElementById('weatherStatus');
-  status.textContent = 'ရာသီဥတုဒေတာ ရယူနေပါသည်...';
+  weatherData = null;
+  status.textContent = 'ရာသီဥတုဒေတာ ရယူနေပါသည်... • ' + city;
+  renderForecast();
+
   weatherFetchPromise = (async () => {
     try {
       const params = new URLSearchParams({
@@ -900,6 +909,7 @@ async function fetchWeatherForecast() {
       if (!response.ok) throw new Error('Weather API HTTP ' + response.status);
       const data = await response.json();
       if (!data.daily || !Array.isArray(data.daily.time) || !data.daily.time.length) throw new Error('Weather data unavailable');
+      if (requestId !== weatherRequestId) return;
       weatherData = data.daily;
       try {
         localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), daily: data.daily }));
@@ -909,13 +919,14 @@ async function fetchWeatherForecast() {
       status.textContent = '🟢 Open-Meteo တကယ့်ရာသီဥတုဒေတာ • ' + city + ' • ယခုအသစ်ယူထားသည်';
       renderForecast();
     } catch (error) {
+      if (requestId !== weatherRequestId) return;
       console.warn('Weather forecast request failed:', error);
       try {
         const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         if (saved && saved.daily && saved.daily.time) {
           weatherData = saved.daily;
           const savedDate = new Date(saved.savedAt || 0);
-          status.textContent = '🟠 Offline သိမ်းထားသောဒေတာ • ' + savedDate.toLocaleString('my-MM');
+          status.textContent = '🟠 ' + city + ' အတွက် Offline သိမ်းထားသောဒေတာ • ' + savedDate.toLocaleString('my-MM');
         } else {
           weatherData = null;
           status.textContent = '🔴 ဒေတာမရရှိပါ • Internet ပြန်ချိတ်ပြီး ပြန်ယူရန်နှိပ်ပါ';
@@ -926,7 +937,7 @@ async function fetchWeatherForecast() {
       }
       renderForecast();
     } finally {
-      weatherFetchPromise = null;
+      if (requestId === weatherRequestId) weatherFetchPromise = null;
     }
   })();
   return weatherFetchPromise;
@@ -936,6 +947,9 @@ function renderForecast() {
   const location = getSelectedWeatherLocation();
   const city = location ? location.name : 'မြို့ မရွေးရသေးပါ';
   const kwp = Math.max(0.1, parseFloat(document.getElementById('solarKwp').value) || 3.5);
+  const lossInput = document.getElementById('solarLossPercent');
+  const lossPercent = Math.min(40, Math.max(0, parseFloat(lossInput?.value) || 0));
+  const performanceRatio = 1 - lossPercent / 100;
   const tbody = document.getElementById('forecastBody');
   const title = document.getElementById('forecastSummaryTitle');
   const total = document.getElementById('forecastTotalKwh');
@@ -956,7 +970,7 @@ function renderForecast() {
     const rainChance = Number(d.precipitation_probability_max?.[i]) || 0;
     const tempMax = Number(d.temperature_2m_max?.[i]);
     const tempMin = Number(d.temperature_2m_min?.[i]);
-    const solarKwh = kwp * radiation / 3.6 * 0.82;
+    const solarKwh = kwp * radiation / 3.6 * performanceRatio;
     return {
       date,
       code: Number(d.weather_code?.[i]),
@@ -1010,7 +1024,7 @@ function renderForecast() {
       return '<tr><td>' + formatWeatherDate(day.date) + '</td><td>' + condition + ' • ' + day.rainChance.toFixed(0) + '% မိုး</td><td>' + day.sunshineHours.toFixed(1) + ' နာရီ<br>' + temp + '</td><td><strong>' + day.solarKwh.toFixed(2) + ' kWh</strong></td></tr>';
     }).join('');
     title.textContent = city + ' (' + kwp + ' kWp) — ' + shown.length + ' ရက်တာ ခန့်မှန်းထုတ်လုပ်မှု';
-    advice.textContent = 'နေရောင်ခြည် စုစုပေါင်း ' + shown.reduce((sum, day) => sum + day.radiation, 0).toFixed(1) + ' MJ/m²၊ မိုးရေချိန် ' + shown.reduce((sum, day) => sum + day.precipitation, 0).toFixed(1) + ' mm ခန့်မှန်းထားသည်။ Solar kWh သည် စနစ်ဆုံးရှုံးမှု ၁၈% ထည့်တွက်ထားသော ခန့်မှန်းတန်ဖိုးဖြစ်သည်။';
+    advice.textContent = 'နေရောင်ခြည် စုစုပေါင်း ' + shown.reduce((sum, day) => sum + day.radiation, 0).toFixed(1) + ' MJ/m²၊ မိုးရေချိန် ' + shown.reduce((sum, day) => sum + day.precipitation, 0).toFixed(1) + ' mm ခန့်မှန်းထားသည်။ Solar kWh တွင် သတ်မှတ်ထားသော စနစ်ဆုံးရှုံးမှု ' + lossPercent.toFixed(0) + '% ထည့်တွက်ထားသော ခန့်မှန်းတန်ဖိုးဖြစ်သည်။';
   }
   tbody.innerHTML = rows;
   total.textContent = totalKwh.toFixed(1) + ' kWh';
