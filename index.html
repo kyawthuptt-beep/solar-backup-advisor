@@ -443,11 +443,12 @@
     <div class="kpi"><div style="font-size:1.35rem;">☀️</div><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">🔋</div><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">🏠</div><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">အိမ်သုံးဝန်အား</div></div>
+    <div class="kpi"><div style="font-size:1.35rem;">🔌</div><div class="kpi-val" id="flowBatteryPowerW">-- W</div><div class="kpi-lbl">ဘက်ထရီ Power</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">⚡</div><div class="kpi-val" style="font-size:0.82rem;">မချိတ်ဆက်ရသေး</div><div class="kpi-lbl">Grid မီးလိုင်း</div></div>
   </div>
   <div id="flowBatteryMode" class="kpi-val" style="margin-top:14px;text-align:center;font-size:1.12rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
   <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
-  <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar၊ Load နှင့် SOC တို့သည် လက်ရှိ Demo/Manual ဒေတာများဖြစ်သည်။ Grid တန်ဖိုးကို မရရှိသေးပါ။ အားသွင်း/အားထုတ်အခြေအနေသည် Solar နှင့် Load ကွာခြားချက်အပေါ် အခြေခံသည့် ခန့်မှန်းချက်သာဖြစ်ပြီး အမှန်တကယ်တိုင်းတာချက် မဟုတ်ပါ။</small>
+  <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar၊ Load နှင့် SOC တို့သည် Demo/Manual ဒေတာများဖြစ်သည်။ ဘက်ထရီ Power သည် Voltage × Current ဖြင့် Manual ဖတ်ရှုတန်ဖိုးမှ တွက်ချက်ထားသည်။ Grid တန်ဖိုး မရရှိသေးပါ။ Solar နှင့် Load ကွာခြားချက်အပေါ် အခြေခံသော အားသွင်း/အားထုတ် ခန့်မှန်းချက်ကို အမှန်တကယ်တိုင်းတာချက်ဟု မယူဆပါနှင့်။</small>
 </div>
 
 <div class="card">
@@ -1477,6 +1478,12 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   if (flowSolar) flowSolar.textContent = liveState.solarW + ' W';
   if (flowLoad) flowLoad.textContent = activeW + ' W';
   if (flowSoc) flowSoc.textContent = liveState.soc + '%';
+  const flowBatteryPowerEl = document.getElementById('flowBatteryPowerW');
+  const flowHasBatteryPower = Number.isFinite(liveState.batteryVoltage) && liveState.batteryVoltage > 0 && Number.isFinite(liveState.batteryCurrent);
+  if (flowBatteryPowerEl) {
+    if (!flowHasBatteryPower) flowBatteryPowerEl.textContent = '-- W';
+    else flowBatteryPowerEl.textContent = (liveState.batteryVoltage * Math.abs(liveState.batteryCurrent)).toFixed(0) + ' W';
+  }
   if (flowBattery && flowMode) {
     if (netW > 0) {
       flowMode.textContent = '🔋 အားထုတ်နေသည် (ခန့်မှန်း)';
