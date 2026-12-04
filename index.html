@@ -435,7 +435,8 @@
         <div class="kpi"><div class="kpi-val" id="liveLoadW">0 W</div><div class="kpi-lbl">လက်ရှိ သုံးဝပ်</div></div>  
         <div class="kpi"><div class="kpi-val" id="liveNetW">0 W</div><div class="kpi-lbl">အသားတင် (+/-)</div></div>  
       </div>  
-      <div id="liveWarningBox"></div>  
+      <div id="liveWarningBox"></div>
+      <div class="notice" style="margin-top:10px;"><strong>🔮 Battery ခန့်မှန်းချက်</strong><div id="batteryForecastRemain" style="margin-top:6px;">Reserve ထက်ပိုသော အား --%</div><div id="batteryForecastEta" style="margin-top:4px;">ခန့်မှန်းချိန် တွက်ချက်နေသည်။</div><div id="batteryForecastStatus" style="margin-top:4px;">Solar နှင့် Load အပေါ်မူတည်၍ ခန့်မှန်းထားသည်။</div></div>  
     </div>  <div class="card">  
   <div class="card">
   <div class="card-title">⚡ Live စွမ်းအင်စီးဆင်းမှု</div>
@@ -1560,7 +1561,26 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
       flowBattery.className = 'notice';
     }
   }
-  const availWh = Math.max(0, ((liveState.soc - liveState.reserveSoc) / 100) * liveState.batWh);  
+  const availWh = Math.max(0, ((liveState.soc - liveState.reserveSoc) / 100) * liveState.batWh);
+  const forecastRemain = document.getElementById('batteryForecastRemain');
+  const forecastEta = document.getElementById('batteryForecastEta');
+  const forecastStatus = document.getElementById('batteryForecastStatus');
+  const reserveGap = Math.max(0, liveState.soc - liveState.reserveSoc);
+  if (forecastRemain) forecastRemain.textContent = 'Reserve ' + liveState.reserveSoc + '% ထက်ပိုသော အသုံးပြုနိုင်သည့် SOC ' + reserveGap.toFixed(0) + '%';
+  if (forecastEta && forecastStatus) {
+    if (liveState.soc <= liveState.reserveSoc) {
+      forecastEta.textContent = 'ခန့်မှန်းအသုံးခံချိန် --';
+      forecastStatus.textContent = 'Reserve အဆင့်သို့ ရောက်နေပါပြီ။ Load လျှော့ချရန် စဉ်းစားပါ။';
+    } else if (netW > 0) {
+      const hoursLeft = availWh / netW;
+      forecastEta.textContent = 'Reserve ' + liveState.reserveSoc + '% ရောက်ရန် ခန့်မှန်း ' + formatHours(hoursLeft);
+      const eta = new Date(Date.now() + hoursLeft * 3600000);
+      forecastStatus.textContent = 'ခန့်မှန်းအချိန် ' + eta.toLocaleString('my-MM', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) + ' • Load နှင့် Solar မပြောင်းလဲဟု ယူဆထားသည်။';
+    } else {
+      forecastEta.textContent = 'လက်ရှိ Solar က Load ကို ဖြည့်ဆည်းနိုင်နေသည်။';
+      forecastStatus.textContent = 'Battery အားကုန်မည့်အချိန်ကို ယခုအခြေအနေဖြင့် မခန့်မှန်းနိုင်ပါ။ Solar ထုတ်လုပ်မှု ပြောင်းလဲနိုင်သည်။';
+    }
+  }  
   
   const batteryVoltageEl = document.getElementById('liveBatteryVoltage');
   const batteryCurrentEl = document.getElementById('liveBatteryCurrent');
@@ -1591,10 +1611,12 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   }  
   
   const warnBox = document.getElementById('liveWarningBox');  
-  if (liveState.soc <= 30 && netW > 0) {  
-    warnBox.innerHTML = `<div class="warn">⚠️ ဘက်ထရီအား နည်းနေပါသည်။ အဲကွန်း၊ ရေမော်တာနှင့် TV ကဲ့သို့ ဝန်အားများသော ပစ္စည်းများကို အရင်ပိတ်သင့်ပါသည်။</div>`;  
-  } else {  
-    warnBox.innerHTML = `<div class="notice">✅ Reserve 20% ထိ ထိန်းသိမ်းထားပြီး လိုအပ်သလို ပစ္စည်းများကို ပိတ်/ဖွင့် စမ်းသပ်နိုင်ပါသည်။</div>`;  
+  if (liveState.soc <= liveState.reserveSoc) {
+    warnBox.innerHTML = `<div class="warn">⛔ Battery သည် Reserve ${liveState.reserveSoc}% သို့မဟုတ် အောက်ရောက်နေပါသည်။ မလိုအပ်သော Load များကို လျှော့ချပါ။</div>`;
+  } else if (liveState.soc <= 30) {
+    warnBox.innerHTML = `<div class="warn">⚠️ Battery အား 30% သို့မဟုတ် အောက်ရောက်နေပါသည်။ မလိုအပ်သော Load များကို လျှော့ချပါ။</div>`;
+  } else {
+    warnBox.innerHTML = `<div class="notice">✅ Battery Reserve ${liveState.reserveSoc}% အထက်တွင် ရှိနေပါသည်။</div>`;
   }  
   
   document.getElementById('liveLoadsContainer').innerHTML = liveState.loads.map((l, i) => {  
