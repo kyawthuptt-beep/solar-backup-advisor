@@ -209,17 +209,31 @@
   
 /* ShinePhone-inspired Live energy overview */
 .live-flow-card {
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  background: linear-gradient(155deg, rgba(14, 35, 55, 0.98), rgba(16, 21, 29, 0.98));
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  border: 2px solid #168bd2;
+  background: linear-gradient(155deg, #12334d 0%, #101b2a 62%, #111827 100%);
+  box-shadow: 0 12px 30px rgba(0, 110, 190, 0.24);
+  padding: 17px;
 }
-.live-flow-card .card-title { font-size: 1.05rem; color: #e2f4ff; }
-.live-flow-subtitle { color: #a8bdcf; font-size: 0.76rem; margin: 5px 0 12px; line-height: 1.5; }
-.live-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.live-flow-grid .kpi { min-height: 94px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
-.live-flow-grid .kpi-val { font-size: 1.12rem; }
-.live-flow-grid .kpi-lbl { text-align:center; }
-@media (min-width: 560px) { .live-flow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.live-flow-card .card-title { font-size: 1.18rem; color: #f0f9ff; }
+.live-flow-subtitle { color: #c1d7e8; font-size: 0.82rem; margin: 6px 0 14px; line-height: 1.55; }
+.live-flow-route {
+  display:flex; align-items:center; justify-content:space-around; gap:5px;
+  padding:13px 7px; margin:10px 0 14px; border-radius:13px;
+  background:rgba(2, 12, 25, 0.72); border:1px solid rgba(125,211,252,.35);
+}
+.live-flow-route .route-node { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.76rem; font-weight:700; color:#e5f4ff; text-align:center; }
+.live-flow-route .route-icon { font-size:1.65rem; line-height:1.2; }
+.live-flow-route .route-arrow { color:#7dd3fc; font-size:1.25rem; font-weight:800; }
+.live-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; }
+.live-flow-grid .kpi { min-height:104px; display:flex; flex-direction:column; justify-content:center; align-items:center; border-radius:13px; padding:12px 7px; }
+.live-flow-grid .kpi-val { font-size:1.18rem; }
+.live-flow-grid .kpi-lbl { text-align:center; margin-top:4px; }
+.live-flow-grid .kpi:nth-child(1) { background:rgba(245,158,11,.13); border:1px solid rgba(245,158,11,.48); }
+.live-flow-grid .kpi:nth-child(2) { background:rgba(16,185,129,.13); border:1px solid rgba(16,185,129,.48); }
+.live-flow-grid .kpi:nth-child(3) { background:rgba(56,189,248,.13); border:1px solid rgba(56,189,248,.48); }
+.live-flow-grid .kpi:nth-child(4) { background:rgba(168,85,247,.13); border:1px solid rgba(168,85,247,.48); }
+.live-flow-grid .kpi:nth-child(5) { background:rgba(148,163,184,.10); border:1px solid rgba(148,163,184,.35); }
+@media (min-width:560px) { .live-flow-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 </style>  
 </head>  
 <body>  
@@ -454,7 +468,14 @@
     </div>  <div class="card">  
   <div class="card live-flow-card">
   <div class="card-title">⚡ လက်ရှိ စွမ်းအင်စီးဆင်းမှု</div>
-  <div class="live-flow-subtitle">ဆိုလာထုတ်လုပ်မှု၊ ဘက်ထရီအခြေအနေနှင့် အိမ်သုံးဝန်အားကို တစ်နေရာတည်းတွင် ကြည့်ရှုနိုင်ပါသည်။</div>
+  <div class="live-flow-subtitle">ဆိုလာမှ ထုတ်လုပ်သော လျှပ်စစ်အား ဘက်ထရီနှင့် အိမ်သုံးဝန်အားသို့ မည်သို့စီးဆင်းနေသည်ကို ကြည့်ရှုနိုင်ပါသည်။</div>
+  <div class="live-flow-route">
+    <div class="route-node"><span class="route-icon">☀️</span><span>Solar</span></div>
+    <span class="route-arrow">➜</span>
+    <div class="route-node"><span class="route-icon">🔋</span><span>Battery</span></div>
+    <span class="route-arrow">➜</span>
+    <div class="route-node"><span class="route-icon">🏠</span><span>အိမ်သုံး</span></div>
+  </div>
   <div class="grid-2 live-flow-grid" style="margin-top:10px;">
     <div class="kpi"><div style="font-size:1.35rem;">☀️</div><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">🔋</div><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
