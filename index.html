@@ -268,14 +268,52 @@
 @keyframes flowPulse {from{transform:scale(.88);opacity:.55}to{transform:scale(1.18);opacity:1}}
 @media(max-width:380px){.energy-map{grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr) 27px minmax(0,1fr);padding:10px 4px}.energy-node{min-height:100px;padding:7px 2px}.energy-node strong{font-size:.65rem}.energy-node small{font-size:.56rem}.energy-icon{font-size:1.55rem}.battery-node{min-height:120px}}
 
+
+/* ShinePhone-inspired dashboard refresh */
+:root { --bg:#080f1b; --card:#101b2b; --card2:#17263a; --border:#26384e; --accent:#20c997; --accent2:#38bdf8; }
+body { background:radial-gradient(ellipse at 50% -15%,#17314a 0%,#080f1b 52%); }
+header { background:rgba(8,15,27,.94); border-bottom:1px solid #26384e; backdrop-filter:blur(14px); }
+h1 { color:#f1f7ff; letter-spacing:.2px; }
+.subtitle { color:#91a6bd; }
+.container { max-width:760px; padding:12px 13px 24px; }
+.card { background:linear-gradient(155deg,rgba(19,34,52,.98),rgba(13,24,39,.98)); border:1px solid #263b52; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.16); padding:15px; }
+.card-title { color:#e7f1fc; }
+.hero-box { background:linear-gradient(135deg,#123c42,#102a3d 60%,#14243a); border:1px solid #22616a; border-radius:20px; box-shadow:0 10px 28px rgba(0,0,0,.2); }
+.hero-num { color:#57e0bd; font-size:1.85rem; }
+.kpi { background:rgba(7,17,29,.62); border:1px solid #294158; border-radius:13px; }
+.kpi-val { color:#64dfc1; }
+.btn-sm,.chip { background:#17283b; border-color:#314960; color:#dce9f6; }
+.chip.active { background:rgba(32,201,151,.16); border-color:#20c997; color:#8af0d1; }
+.btn-primary { background:#20c997; color:#06251e; }
+.bottom-nav { background:rgba(8,15,27,.97); border-top:1px solid #26384e; backdrop-filter:blur(16px); }
+.nav-btn { color:#8298af; }
+.nav-btn.active { color:#62e3c1; }
+.nav-btn.active span:first-child { filter:drop-shadow(0 0 7px rgba(32,201,151,.45)); }
+.live-topline { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px; }
+.live-plant-name { font-size:1.05rem;font-weight:800;color:#f1f7ff; }
+.live-plant-meta { color:#8fa7bf;font-size:.73rem;margin-top:2px; }
+.live-state { display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #735c32;background:rgba(245,158,11,.1);border-radius:999px;color:#ffd38a;font-size:.7rem;white-space:nowrap; }
+.live-state-dot { width:7px;height:7px;border-radius:50%;background:#f4b44e; }
+.live-section-label { color:#8fa7bf;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin:5px 3px 9px; }
+.live-flow-card { padding:16px 13px; }
+.live-flow-subtitle { color:#8fa7bf; }
+.energy-map { background:radial-gradient(circle at 50% 45%,rgba(25,87,93,.28),rgba(8,18,31,.75) 70%);border:1px solid #29465a;border-radius:17px;padding:15px 8px; }
+.energy-node { background:linear-gradient(150deg,#1a3045,#102033);border:1px solid #34516a;border-radius:15px;box-shadow:0 5px 14px rgba(0,0,0,.18); }
+.energy-node strong { color:#eaf5ff; }
+.energy-node b { color:#61e2c2; }
+.map-link { color:#57d8bd; }
+#tab-live > .hero-box { margin-bottom:12px; }
+#tab-live .card-title { font-size:.94rem; }
+@media(max-width:390px) { .live-state {font-size:.64rem;padding:5px 7px;} .container{padding-left:10px;padding-right:10px;} .kpi-grid{gap:6px;} }
+
 </style>  
 </head>  
 <body>  
 <header>  
   <div class="header-row">  
     <div>  
-      <h1>☀️ ဆိုလာ အကြံပေး App</h1>  
-      <div class="subtitle">အိမ်သုံး ဘက်ထရီ၊ စနစ်တွက်ချက်မှု၊ ရာသီဥတုနှင့် Live ထိန်းချုပ်မှု</div>  
+      <h1>☀️ Solar Monitor</h1>
+      <div class="subtitle">Growatt SPF 6000 ES PLUS · Home Energy</div>  
     </div>  
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><button class="btn-sm" id="languageToggle" type="button" onclick="toggleLanguage()">English</button><button class="btn-sm" onclick="openInstallModal()">📲 ဖုန်းမှာ ထည့်ရန်</button></div>  
   </div>  
@@ -485,7 +523,12 @@
   </div>  
 </div>
 
-  </section>    <!-- TAB 4: LIVE SYSTEM & LOAD SHEDDING -->    <section id="tab-live">  
+  </section>    <!-- TAB 4: LIVE SYSTEM & LOAD SHEDDING -->    <section id="tab-live">
+    <div class="live-topline">
+      <div><div class="live-plant-name">My Solar Plant</div><div class="live-plant-meta">Growatt SPF 6000 ES PLUS · 4.72 kWp</div></div>
+      <div class="live-state"><span class="live-state-dot"></span><span>Demo / Manual data</span></div>
+    </div>
+    <div class="live-section-label">Power overview</div>
     <div class="hero-box">  
       <div style="display:flex;justify-content:space-between;align-items:center;">  
         <span style="font-size:0.82rem;color:#cbd5e1;">လက်ရှိ ဘက်ထရီ ခံနိုင်ချိန် (Reserve 20% ထိ)</span>  
@@ -501,7 +544,7 @@
       <div class="notice" style="margin-top:10px;"><strong>🔮 Battery ခန့်မှန်းချက်</strong><div id="batteryForecastRemain" style="margin-top:6px;">Reserve ထက်ပိုသော အား --%</div><div id="batteryForecastEta" style="margin-top:4px;">ခန့်မှန်းချိန် တွက်ချက်နေသည်။</div><div id="batteryForecastStatus" style="margin-top:4px;">Solar နှင့် Load အပေါ်မူတည်၍ ခန့်မှန်းထားသည်။</div></div>  
     </div>  <div class="card">  
   <div class="card live-flow-card">
-  <div class="card-title">⚡ လက်ရှိ စွမ်းအင်စီးဆင်းမှု</div>
+  <div class="card-title">⚡ Energy Flow <span style="font-size:.68rem;color:#8fa7bf;font-weight:500;">LIVE VIEW</span></div>
   <div class="live-flow-subtitle">ဆိုလာမှ ထုတ်လုပ်သော လျှပ်စစ်အား ဘက်ထရီနှင့် အိမ်သုံးဝန်အားသို့ မည်သို့စီးဆင်းနေသည်ကို ကြည့်ရှုနိုင်ပါသည်။</div>
   <div class="energy-map" role="img" aria-label="Solar, battery, home load and grid energy flow diagram">
     <div class="energy-node solar-node"><span class="energy-icon">☀️</span><strong>Solar Panel</strong><b id="mapSolarW">0 W</b><small>ဆိုလာထုတ်လုပ်မှု</small></div>
