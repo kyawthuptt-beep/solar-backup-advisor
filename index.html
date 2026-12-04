@@ -206,6 +206,20 @@
     background: var(--card); border: 1px solid var(--border);  
     border-radius: 16px; padding: 16px; max-width: 440px; width: 100%;  
   }  
+  
+/* ShinePhone-inspired Live energy overview */
+.live-flow-card {
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: linear-gradient(155deg, rgba(14, 35, 55, 0.98), rgba(16, 21, 29, 0.98));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.live-flow-card .card-title { font-size: 1.05rem; color: #e2f4ff; }
+.live-flow-subtitle { color: #a8bdcf; font-size: 0.76rem; margin: 5px 0 12px; line-height: 1.5; }
+.live-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.live-flow-grid .kpi { min-height: 94px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.live-flow-grid .kpi-val { font-size: 1.12rem; }
+.live-flow-grid .kpi-lbl { text-align:center; }
+@media (min-width: 560px) { .live-flow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>  
 </head>  
 <body>  
@@ -438,9 +452,10 @@
       <div id="liveWarningBox"></div>
       <div class="notice" style="margin-top:10px;"><strong>🔮 Battery ခန့်မှန်းချက်</strong><div id="batteryForecastRemain" style="margin-top:6px;">Reserve ထက်ပိုသော အား --%</div><div id="batteryForecastEta" style="margin-top:4px;">ခန့်မှန်းချိန် တွက်ချက်နေသည်။</div><div id="batteryForecastStatus" style="margin-top:4px;">Solar နှင့် Load အပေါ်မူတည်၍ ခန့်မှန်းထားသည်။</div></div>  
     </div>  <div class="card">  
-  <div class="card">
-  <div class="card-title">⚡ Live စွမ်းအင်စီးဆင်းမှု</div>
-  <div class="grid-2" style="margin-top:10px;">
+  <div class="card live-flow-card">
+  <div class="card-title">⚡ လက်ရှိ စွမ်းအင်စီးဆင်းမှု</div>
+  <div class="live-flow-subtitle">ဆိုလာထုတ်လုပ်မှု၊ ဘက်ထရီအခြေအနေနှင့် အိမ်သုံးဝန်အားကို တစ်နေရာတည်းတွင် ကြည့်ရှုနိုင်ပါသည်။</div>
+  <div class="grid-2 live-flow-grid" style="margin-top:10px;">
     <div class="kpi"><div style="font-size:1.35rem;">☀️</div><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">🔋</div><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
     <div class="kpi"><div style="font-size:1.35rem;">🏠</div><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">အိမ်သုံးဝန်အား</div></div>
@@ -449,7 +464,7 @@
   </div>
   <div id="flowBatteryMode" class="kpi-val" style="margin-top:14px;text-align:center;font-size:1.12rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
   <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
-  <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar၊ Load နှင့် SOC တို့သည် Demo/Manual ဒေတာများဖြစ်သည်။ ဘက်ထရီ Power သည် Voltage × Current ဖြင့် Manual ဖတ်ရှုတန်ဖိုးမှ တွက်ချက်ထားသည်။ Grid တန်ဖိုး မရရှိသေးပါ။ Solar နှင့် Load ကွာခြားချက်အပေါ် အခြေခံသော အားသွင်း/အားထုတ် ခန့်မှန်းချက်ကို အမှန်တကယ်တိုင်းတာချက်ဟု မယူဆပါနှင့်။</small>
+  <small style="display:block;color:var(--muted);margin-top:8px;">ဒေတာမှတ်ချက် — Solar၊ Load နှင့် SOC တို့သည် Demo/Manual ဒေတာများဖြစ်သည်။ ဘက်ထရီ Power သည် Voltage × Current ဖြင့် Manual ဖတ်ရှုတန်ဖိုးမှ တွက်ချက်ထားသည်။ Grid တန်ဖိုး မရရှိသေးပါ။ Solar နှင့် Load ကွာခြားချက်အပေါ် အခြေခံသော အားသွင်း/အားထုတ် ခန့်မှန်းချက်ကို အမှန်တကယ်တိုင်းတာချက်ဟု မယူဆပါနှင့်။</small>
 </div>
 
 <div class="card">
