@@ -277,7 +277,7 @@
       <h1>☀️ ဆိုလာ အကြံပေး App</h1>  
       <div class="subtitle">အိမ်သုံး ဘက်ထရီ၊ စနစ်တွက်ချက်မှု၊ ရာသီဥတုနှင့် Live ထိန်းချုပ်မှု</div>  
     </div>  
-    <button class="btn-sm" onclick="openInstallModal()">📲 ဖုန်းမှာ ထည့်ရန်</button>  
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><button class="btn-sm" id="languageToggle" type="button" onclick="toggleLanguage()">English</button><button class="btn-sm" onclick="openInstallModal()">📲 ဖုန်းမှာ ထည့်ရန်</button></div>  
   </div>  
 </header>  <div class="container">  
   <!-- TAB 1: BACKUP CALCULATOR -->  
@@ -1761,6 +1761,139 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 }  
   
+
+/* Burmese / English language switch */
+const languageTranslations = [
+  ['အခြေအနေ စမ်းသပ်ရန် (Scenarios)', 'Test Scenarios'],
+  ['ဖွင့်ထားသော ပစ္စည်းများနှင့် Load Shedding', 'Active Appliances & Load Management'],
+  ['အကြံပြုအတိုင်း ပိတ်မည်', 'Apply Recommended Shutdown'],
+  ['လက်ရှိ စွမ်းအင်စီးဆင်းမှု', 'Live Energy Flow'],
+  ['လက်ရှိ ဘက်ထရီ ခံနိုင်ချိန်', 'Estimated Battery Runtime'],
+  ['ဆိုလာမှ ထုတ်လုပ်သော လျှပ်စစ်အား ဘက်ထရီနှင့် အိမ်သုံးဝန်အားသို့ မည်သို့စီးဆင်းနေသည်ကို ကြည့်ရှုနိုင်ပါသည်။', 'See how solar power flows to the battery and household loads.'],
+  ['ဆိုလာထုတ်လုပ်မှု', 'Solar Generation'],
+  ['အိမ်သုံးဝန်အား', 'Home Load'],
+  ['ဘက်ထရီ အချက်အလက်', 'Battery Information'],
+  ['ဘက်ထရီ အားလက်ကျန်', 'Battery Charge Level'],
+  ['ဘက်ထရီ အားသွင်းနေသည်', 'Battery Charging'],
+  ['ဘက်ထရီ အားထုတ်နေသည်', 'Battery Discharging'],
+  ['ခန့်မှန်း အားဝင်နေသည်', 'Estimated Charging'],
+  ['ခန့်မှန်း အားထုတ်နေသည်', 'Estimated Discharging'],
+  ['မျှခြေအခြေအနေ', 'Balanced'],
+  ['ဒေတာရင်းမြစ် အခြေအနေ', 'Data Source Status'],
+  ['အင်ဗာတာ ချိတ်ဆက်မှု (Connection Setup)', 'Inverter Connection Setup'],
+  ['လက်ရှိဖတ်ရှုတန်ဖိုး ထည့်ရန်', 'Enter Current Readings'],
+  ['နေ့စဉ် / လစဉ် မှတ်တမ်း', 'Daily / Monthly History'],
+  ['မှတ်တမ်းအားလုံး ဖျက်မည်', 'Clear All History'],
+  ['တန်ဖိုးများ အသုံးပြုမည်', 'Apply Readings'],
+  ['ပရိုဖိုင် သိမ်းမည်', 'Save Profile'],
+  ['ဖုန်းမှာ ထည့်ရန်', 'Install App'],
+  ['ဖုန်း Home Screen မှာ App လို ထည့်နည်း', 'How to Add the App to Your Home Screen'],
+  ['ခံနိုင်ရည်', 'Backup Runtime'],
+  ['ရာသီဥတု', 'Weather'],
+  ['စနစ်တွက်ရန်', 'System Planner'],
+  ['ဆိုလာ အကြံပေး App', 'Solar Advisor App'],
+  ['အိမ်သုံး ဘက်ထရီ၊ စနစ်တွက်ချက်မှု၊ ရာသီဥတုနှင့် Live ထိန်းချုပ်မှု', 'Home battery, system planning, weather and live monitoring'],
+  ['ခန့်မှန်း ဘက်ထရီ ခံနိုင်ရည်', 'Estimated Battery Runtime'],
+  ['သုံးနိုင်စွမ်းအင်', 'Usable Energy'],
+  ['စုစုပေါင်း ဝပ်', 'Total Load'],
+  ['ချွေတာရင် တိုးမည်', 'Runtime Saved'],
+  ['ဘက်ထရီ အမျိုးအစား', 'Battery Type'],
+  ['အားပြည့်နှုန်း', 'Battery Charge Level'],
+  ['သုံးမည့် လျှပ်စစ်ပစ္စည်းများ', 'Household Appliances'],
+  ['အင်ဗာတာ အမြင့်ဆုံးဝန်အား', 'Maximum Inverter Load'],
+  ['နေ့စဉ် ခန့်မှန်းသုံးစွဲမှု', 'Estimated Daily Consumption'],
+  ['ညဘက် စွမ်းအင်လိုအပ်ချက်', 'Night-time Energy Needs'],
+  ['ပစ္စည်းအမည်', 'Appliance Name'],
+  ['မေးခွန်း ရိုက်ထည့်ပါ...', 'Type your question...'],
+  ['မေးမည်', 'Ask'],
+  ['အသစ်တပ်ဆင်ရန် ခန့်မှန်းစနစ်နှင့် ကုန်ကျစရိတ်', 'New System Estimate and Cost'],
+  ['တွက်ချက်ရန်', 'Calculate'],
+  ['မင်္ဂလာပါခင်ဗျာ။', 'Hello!'],
+  ['လက်ရှိ', 'Current'],
+  ['အခြေအနေ', 'Status'],
+  ['ခန့်မှန်း', 'Estimated'],
+  ['အားသွင်း', 'Charging'],
+  ['အားထုတ်', 'Discharging'],
+  ['ဆိုလာပြား', 'Solar Panel'],
+  ['အင်ဗာတာ', 'Inverter'],
+  ['ဘက်ထရီ', 'Battery'],
+  ['မီးလိုင်း', 'Grid'],
+  ['အိမ်သုံး', 'Home'],
+  ['ဒေတာရင်းမြစ်', 'Data Source'],
+  ['မှတ်တမ်း', 'History'],
+  ['ချိတ်ဆက်မှု', 'Connection'],
+  ['ဖွင့်ထားသည်', 'On'],
+  ['ပိတ်ထားသည်', 'Off'],
+  ['ဖွင့်မည်', 'Turn On'],
+  ['ပိတ်မည်', 'Turn Off'],
+  ['သိမ်းမည်', 'Save'],
+  ['ဖျက်မည်', 'Delete'],
+  ['ထည့်ရန်', 'Add'],
+  ['နာရီ', 'hours'],
+  ['မရရှိသေးပါ', 'Not available yet'],
+  ['မချိတ်ဆက်ရသေး', 'Not connected'],
+  ['မသိသေးပါ', 'Unknown'],
+  ['ရှိသည်', 'Yes'],
+  ['မရှိပါ', 'No'],
+  ['အခြား', 'Other'],
+  ['မိုးအုံ့နေ့', 'Cloudy Day'],
+  ['နေပူ', 'Sunny'],
+  ['ညဘက်', 'Night'],
+  ['ဝန်အားများချိန်', 'High Load'],
+  ['Battery', 'Battery'],
+  ['Solar', 'Solar'],
+  ['Load', 'Load'],
+  ['Voltage', 'Voltage'],
+  ['Current', 'Current'],
+  ['Manual', 'Manual'],
+  ['Demo', 'Demo'],
+  ['Grid', 'Grid'],
+  ['Live', 'Live']
+];
+const languageTextOriginals = new WeakMap();
+const languageAttributeOriginals = new WeakMap();
+let appLanguage = localStorage.getItem('solar-app-language') || 'my';
+function translateLanguageText(value, language) {
+  if (language === 'my') return value;
+  return languageTranslations.reduce((out, pair) => out.split(pair[0]).join(pair[1]), value);
+}
+function applyLanguageToNode(node) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    if (!languageTextOriginals.has(node)) languageTextOriginals.set(node, node.nodeValue);
+    const translated = translateLanguageText(languageTextOriginals.get(node), appLanguage);
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE || ['SCRIPT','STYLE'].includes(node.tagName)) return;
+  for (const attr of ['placeholder','title','aria-label']) {
+    if (!node.hasAttribute(attr)) continue;
+    let originals = languageAttributeOriginals.get(node);
+    if (!originals) { originals = {}; languageAttributeOriginals.set(node, originals); }
+    if (!(attr in originals)) originals[attr] = node.getAttribute(attr);
+    const translated = translateLanguageText(originals[attr], appLanguage);
+    if (node.getAttribute(attr) !== translated) node.setAttribute(attr, translated);
+  }
+  for (const child of node.childNodes) applyLanguageToNode(child);
+}
+function applyLanguage() {
+  document.documentElement.lang = appLanguage;
+  applyLanguageToNode(document.body);
+  const toggle = document.getElementById('languageToggle');
+  if (toggle) toggle.textContent = appLanguage === 'my' ? 'English' : 'မြန်မာ';
+  document.title = appLanguage === 'my' ? 'Solar Backup & Load Advisor (Myanmar)' : 'Solar Backup & Load Advisor';
+}
+function toggleLanguage() {
+  appLanguage = appLanguage === 'my' ? 'en' : 'my';
+  localStorage.setItem('solar-app-language', appLanguage);
+  applyLanguage();
+}
+const languageObserver = new MutationObserver(records => {
+  for (const record of records) {
+    for (const added of record.addedNodes) applyLanguageToNode(added);
+  }
+});
+languageObserver.observe(document.body, { childList: true, subtree: true });
+
 loadHomeSetup();
 loadAppState();
 recalc();  
@@ -1772,6 +1905,7 @@ renderLive();
 renderInverterConnection();
 renderTelemetryHistory();
 switchTab('live'); // Open the Live dashboard first, like ShinePhone.
+applyLanguage(); // Restore the user's selected interface language.
 if (manualTelemetry) {
   document.getElementById('manualSoc').value = liveState.soc;
   document.getElementById('manualSolarW').value = liveState.solarW;
