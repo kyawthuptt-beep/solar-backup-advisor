@@ -472,7 +472,7 @@
 
 <div class="card">
   <div class="card-title">📟 Manual Telemetry (လက်ရှိဖတ်ရှုတန်ဖိုး ထည့်ရန်)</div>
-  <div class="grid-2" style="margin-top:10px;"><div class="kpi"><div class="kpi-val" id="liveBatteryVoltage">-- V</div><div class="kpi-lbl">🔋 Battery Voltage</div></div><div class="kpi"><div class="kpi-val" id="liveBatteryCurrent">-- A</div><div class="kpi-lbl">⚡ Battery Current</div></div></div>
+  <div class="grid-2" style="margin-top:10px;"><div class="kpi"><div class="kpi-val" id="liveBatteryVoltage">-- V</div><div class="kpi-lbl">🔋 Battery Voltage</div></div><div class="kpi"><div class="kpi-val" id="liveBatteryCurrent">-- A</div><div class="kpi-lbl">⚡ Battery Current</div></div><div class="kpi"><div class="kpi-val" id="liveBatteryPower">-- W</div><div class="kpi-lbl">🔌 Battery Power</div></div></div><div id="liveBatteryPowerStatus" class="notice" style="margin-top:8px;">Voltage နှင့် Current နှစ်ခုလုံး ထည့်ပြီးမှ Power တွက်ချက်ပြမည်။</div>
   <div class="notice">အင်ဗာတာမျက်နှာပြင် သို့မဟုတ် App မှ ဖတ်ထားသော တန်ဖိုးများကို ကိုယ်တိုင်ထည့်နိုင်သည်။ ဤအချက်အလက်များသည် Device မှ အလိုအလျောက်ရယူထားခြင်း မဟုတ်ပါ။</div>
   <div class="grid-2" style="margin-top:10px;">
     <div><label>Battery SOC (%)</label><input type="number" id="manualSoc" min="0" max="100" value="65"></div>
@@ -1501,6 +1501,16 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   const batteryCurrentEl = document.getElementById('liveBatteryCurrent');
   if (batteryVoltageEl) batteryVoltageEl.textContent = Number.isFinite(liveState.batteryVoltage) ? liveState.batteryVoltage.toFixed(1) + ' V' : '-- V';
   if (batteryCurrentEl) batteryCurrentEl.textContent = Number.isFinite(liveState.batteryCurrent) ? (liveState.batteryCurrent > 0 ? '+' : '') + liveState.batteryCurrent.toFixed(1) + ' A' : '-- A';
+  const batteryPowerEl = document.getElementById('liveBatteryPower');
+  const batteryPowerStatusEl = document.getElementById('liveBatteryPowerStatus');
+  const hasBatteryPowerReadings = Number.isFinite(liveState.batteryVoltage) && liveState.batteryVoltage > 0 && Number.isFinite(liveState.batteryCurrent);
+  if (batteryPowerEl) batteryPowerEl.textContent = hasBatteryPowerReadings ? (liveState.batteryVoltage * Math.abs(liveState.batteryCurrent)).toFixed(0) + ' W' : '-- W';
+  if (batteryPowerStatusEl) {
+    if (!hasBatteryPowerReadings) batteryPowerStatusEl.textContent = 'Voltage နှင့် Current နှစ်ခုလုံး ထည့်ပြီးမှ Power တွက်ချက်ပြမည်။';
+    else if (liveState.batteryCurrent > 0) batteryPowerStatusEl.textContent = '🟢 ဘက်ထရီ အားသွင်းနေသည် (Manual တန်ဖိုးအရ)';
+    else if (liveState.batteryCurrent < 0) batteryPowerStatusEl.textContent = '🟠 ဘက်ထရီ အားထုတ်နေသည် (Manual တန်ဖိုးအရ)';
+    else batteryPowerStatusEl.textContent = 'ဘက်ထရီ Current သုည A — အားသွင်း/အားထုတ်မှု မရှိဟု Manual တန်ဖိုးက ပြသည်။';
+  }
   document.getElementById('liveSocBadge').textContent = `SoC ${liveState.soc}%`;  
   document.getElementById('liveSolarW').textContent = liveState.solarW + ' W';  
   document.getElementById('liveLoadW').textContent = activeW + ' W';  
