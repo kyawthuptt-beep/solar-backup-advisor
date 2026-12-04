@@ -445,7 +445,7 @@
 
   <div class="card">
   <div class="card-title">🔗 အင်ဗာတာ ချိတ်ဆက်မှု (Connection Setup)</div>
-  <div class="notice">ဤအဆင့်သည် ချိတ်ဆက်မှုပရိုဖိုင်နှင့် Manual Telemetry ကို ပြင်ဆင်ပေးသည်။ အမှန်တကယ် အလိုအလျောက်ဖတ်ရှုရန် မော်ဒယ်နှင့် ဆက်သွယ်ရေး Protocol ကိုက်ညီသော Adapter/Gateway လိုအပ်သည်။</div>
+  <div class="notice">ဤအဆင့်သည် ချိတ်ဆက်မှုပရိုဖိုင်နှင့် Manual Telemetry ကို ပြင်ဆင်ပေးသည်။ Growatt SPF 6000 ES PLUS တွင် Wi-Fi/GPRS monitoring port၊ USB communication port၊ RS485 expansion port နှင့် BMS CAN/RS485 port ပါရှိသည်။ ပထမဦးစွာ ရှိပြီးသား Wi-Fi dongle ကို အသုံးပြုပြီး Growatt monitoring account ချိတ်ဆက်မှုကို အတည်ပြုမည်။ Account အဟောင်းမှ Datalogger ကို မလွှတ်မချင်း Live data ကို App ထဲသို့ မရယူနိုင်သေးပါ။ ကြိုးများနှင့် Dongle ကို မဖြုတ်ပါနှင့်။</div>
   <div class="grid-2" style="margin-top:10px;">
     <div><label>အင်ဗာတာ Brand</label><select id="invBrand"><option value="Growatt">Growatt</option><option value="Felicity">Felicity Solar</option><option value="Deye">Deye</option><option value="Voltronic">Voltronic / Axpert</option><option value="Solis">Solis</option><option value="GoodWe">GoodWe</option><option value="Other">အခြား Brand</option></select></div>
     <div><label>ဆက်သွယ်ရေးနည်းလမ်း</label><select id="invInterface"><option value="wifi">Wi-Fi / Dongle</option><option value="lan">LAN / Ethernet</option><option value="rs485">RS485</option><option value="modbus-tcp">Modbus TCP</option><option value="usb">USB / Serial</option><option value="bluetooth">Bluetooth</option><option value="cloud">Vendor Cloud API</option><option value="manual">Manual သာ</option></select></div>
@@ -1343,7 +1343,7 @@ function renderInverterConnection() {
   };
   setValue('invBrand', inverterConnection.brand);
   setValue('invInterface', inverterConnection.interface);
-  setValue('invModel', inverterConnection.model);
+  setValue('invModel', inverterConnection.model || 'SPF 6000 ES PLUS');
   setValue('invAdapter', inverterConnection.adapter);
   const status = document.getElementById('invConnectionStatus');
   const advice = document.getElementById('invConnectionAdvice');
