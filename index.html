@@ -438,6 +438,12 @@
       <div id="liveWarningBox"></div>  
     </div>  <div class="card">  
   <div class="card">
+  <div class="card-title">📡 ဒေတာရင်းမြစ် အခြေအနေ</div>
+  <div id="liveDataSource" class="notice">Demo တန်ဖိုးများကို ပြသနေသည်။ အင်ဗာတာမှ အလိုအလျောက်ဖတ်ရှုထားခြင်း မဟုတ်ပါ။</div>
+  <small id="liveDataUpdated" style="color:var(--muted);display:block;margin-top:7px;">အလိုအလျောက်ချိတ်ဆက်မှု မတည်ဆောက်ရသေးပါ။</small>
+</div>
+
+  <div class="card">
   <div class="card-title">🔗 အင်ဗာတာ ချိတ်ဆက်မှု (Connection Setup)</div>
   <div class="notice">ဤအဆင့်သည် ချိတ်ဆက်မှုပရိုဖိုင်နှင့် Manual Telemetry ကို ပြင်ဆင်ပေးသည်။ အမှန်တကယ် အလိုအလျောက်ဖတ်ရှုရန် မော်ဒယ်နှင့် ဆက်သွယ်ရေး Protocol ကိုက်ညီသော Adapter/Gateway လိုအပ်သည်။</div>
   <div class="grid-2" style="margin-top:10px;">
@@ -565,7 +571,7 @@ let appliances = JSON.parse(JSON.stringify(defaultAppliances));
 let setupCounts = { led: 4, fan: 2, wifi: 1, tv: 1, fridge: 1, ac1: 0, pump1: 0 };  
 let liveState = {  
   soc: 65,  
-  batWh: 5120,  
+  batWh: 15360,  
   reserveSoc: 20,  
   solarW: 420,  
   loads: [  
@@ -1423,6 +1429,19 @@ function calcLiveNet() {
 }  
   
 function renderLive() {
+  // Keep Live backup calculations aligned with the battery configured in the calculator.
+  const configuredV = Math.max(1, Number(document.getElementById('batV')?.value) || 51.2);
+  const configuredAh = Math.max(1, Number(document.getElementById('batAh')?.value) || 300);
+  liveState.batWh = configuredV * configuredAh;
+  const sourceEl = document.getElementById('liveDataSource');
+  const updatedEl = document.getElementById('liveDataUpdated');
+  if (sourceEl) {
+    sourceEl.textContent = manualTelemetry
+      ? '🟡 Manual ဒေတာ — အသုံးပြုသူကိုယ်တိုင် ထည့်သွင်းထားသော SOC နှင့် Solar တန်ဖိုးများ ဖြစ်သည်။ အင်ဗာတာမှ အလိုအလျောက်ဖတ်ရှုထားခြင်း မဟုတ်ပါ။'
+      : '🔵 Demo ဒေတာ — စမ်းသပ်တွက်ချက်ရန်သာ ဖြစ်သည်။ အမှန်တကယ် Inverter Live ဒေတာ မဟုတ်ပါ။';
+    sourceEl.className = manualTelemetry ? 'warn' : 'notice';
+  }
+  if (updatedEl) updatedEl.textContent = manualTelemetry ? 'နောက်ဆုံး Manual တန်ဖိုးထည့်သွင်းမှုကို သိမ်းဆည်းထားသည်။' : 'Growatt အလိုအလျောက်ချိတ်ဆက်မှု မရသေးပါ။';
   saveAppState();
 const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);  
   const netW = activeW - liveState.solarW;  
