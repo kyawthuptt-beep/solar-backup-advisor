@@ -187,7 +187,7 @@
     background: #0f172a;  
     border-top: 1px solid var(--border);  
     display: grid;  
-    grid-template-columns: repeat(4, 1fr);  
+    grid-template-columns: repeat(5, minmax(0, 1fr));  
     z-index: 30;  
   }  
   .nav-btn {  
@@ -594,8 +594,41 @@
     <p style="font-size:0.84rem;margin:6px 0;"><strong>iPhone (Safari):</strong> အောက်ခြေ/အပေါ်ရှိ <strong>Share (မျှဝေရန်)</strong> ခလုတ်ကိုနှိပ်ပြီး <strong>"Add to Home Screen"</strong> ကို ရွေးပါ။</p>  
     <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">HTML ဖိုင်ကို ဖုန်းထဲ သိမ်းပြီး browser မှ ဖွင့်၍လည်း တိုက်ရိုက် စမ်းသပ်နိုင်ပါသည်။</p>  
   </div>  
+  <section id="tab-smart" class="hidden">
+    <div class="card">
+      <div class="card-title">✨ Smart Energy</div>
+      <p style="color:var(--muted);font-size:.86rem;margin:6px 0 0;">Advanced tools to understand your solar system, improve energy use and plan battery backup.</p>
+      <div class="notice" style="margin-top:12px;">Data note: Recommendations are estimates until verified inverter and battery data are connected.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔋 Battery Backup Runtime</div>
+      <p style="font-size:.84rem;color:var(--muted);">Estimate how long your battery can support the household load and review your reserve level.</p>
+      <button class="btn-sm" type="button" onclick="switchTab('backup')">Open Runtime Calculator</button>
+    </div>
+    <div class="card">
+      <div class="card-title">☀️ Solar Generation Forecast</div>
+      <p style="font-size:.84rem;color:var(--muted);">Review the weather-based solar generation forecast for your selected region and city.</p>
+      <button class="btn-sm" type="button" onclick="switchTab('weather')">Open Solar Forecast</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💡 Energy Saving Advisor</div>
+      <p style="font-size:.84rem;color:var(--muted);">Use your appliance plan and load estimates to identify opportunities to reduce consumption.</p>
+      <button class="btn-sm" type="button" onclick="switchTab('backup')">Open Energy Planner</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🩺 Battery Health</div>
+      <p style="font-size:.84rem;color:var(--muted);">Battery health and State of Health (SOH) require compatible BMS data. This feature is planned and is not yet measuring battery health.</p>
+      <span class="badge" style="font-size:.75rem;color:var(--muted);">Planned — BMS data required</span>
+    </div>
+    <div class="card">
+      <div class="card-title">🛡️ Smart Fault Alerts</div>
+      <p style="font-size:.84rem;color:var(--muted);">Advanced fault prediction will be added after reliable inverter status and alarm data are available.</p>
+      <span class="badge" style="font-size:.75rem;color:var(--muted);">Planned — inverter data required</span>
+    </div>
+  </section>
 </div>  <!-- BOTTOM NAV -->  <nav class="bottom-nav">  
   <button class="nav-btn active" id="nav-live" onclick="switchTab('live')"><span>📡</span><span>Live</span></button>  
+  <button class="nav-btn" id="nav-smart" onclick="switchTab('smart')"><span>✨</span><span>Smart Energy</span></button>
   <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')"><span>🔋</span><span>ခံနိုင်ရည်</span></button>  
   <button class="nav-btn" id="nav-weather" onclick="switchTab('weather')"><span>🌦️</span><span>ရာသီဥတု</span></button>  
   <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')"><span>🛠️</span><span>စနစ်တွက်ရန်</span></button>  
@@ -687,7 +720,7 @@ let telemetryHistory = [];
 let weatherMode = '7d';  
   
 function switchTab(tab) {  
-  ['backup', 'setup', 'weather', 'live'].forEach(t => {  
+  ['backup', 'setup', 'weather', 'live', 'smart'].forEach(t => {  
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);  
     document.getElementById('nav-' + t).classList.toggle('active', t === tab);  
   });  
@@ -1786,6 +1819,24 @@ const languageTranslations = [
   ['မှတ်တမ်းအားလုံး ဖျက်မည်', 'Clear All History'],
   ['တန်ဖိုးများ အသုံးပြုမည်', 'Apply Readings'],
   ['ပရိုဖိုင် သိမ်းမည်', 'Save Profile'],
+  ['Smart Energy', 'Smart Energy'],
+  ['Advanced tools to understand your solar system, improve energy use and plan battery backup.', 'Advanced tools to understand your solar system, improve energy use and plan battery backup.'],
+  ['Battery Backup Runtime', 'Battery Backup Runtime'],
+  ['Estimate how long your battery can support the household load and review your reserve level.', 'Estimate how long your battery can support the household load and review your reserve level.'],
+  ['Open Runtime Calculator', 'Open Runtime Calculator'],
+  ['Solar Generation Forecast', 'Solar Generation Forecast'],
+  ['Review the weather-based solar generation forecast for your selected region and city.', 'Review the weather-based solar generation forecast for your selected region and city.'],
+  ['Open Solar Forecast', 'Open Solar Forecast'],
+  ['Energy Saving Advisor', 'Energy Saving Advisor'],
+  ['Use your appliance plan and load estimates to identify opportunities to reduce consumption.', 'Use your appliance plan and load estimates to identify opportunities to reduce consumption.'],
+  ['Open Energy Planner', 'Open Energy Planner'],
+  ['Battery Health', 'Battery Health'],
+  ['Battery health and State of Health (SOH) require compatible BMS data. This feature is planned and is not yet measuring battery health.', 'Battery health and State of Health (SOH) require compatible BMS data. This feature is planned and is not yet measuring battery health.'],
+  ['Planned — BMS data required', 'Planned — BMS data required'],
+  ['Smart Fault Alerts', 'Smart Fault Alerts'],
+  ['Advanced fault prediction will be added after reliable inverter status and alarm data are available.', 'Advanced fault prediction will be added after reliable inverter status and alarm data are available.'],
+  ['Planned — inverter data required', 'Planned — inverter data required'],
+  ['ဒေတာမှတ်ချက် - အင်ဗာတာနှင့် ဘက်ထရီဒေတာကို အတည်ပြုချိတ်ဆက်ပြီးသည်အထိ အကြံပြုချက်များသည် ခန့်မှန်းချက်များသာ ဖြစ်သည်။', 'Data note: Recommendations are estimates until verified inverter and battery data are connected.'],
   ['ဖုန်းမှာ ထည့်ရန်', 'Install App'],
   ['ဖုန်း Home Screen မှာ App လို ထည့်နည်း', 'How to Add the App to Your Home Screen'],
   ['ခံနိုင်ရည်', 'Backup Runtime'],
