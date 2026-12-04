@@ -472,10 +472,13 @@
 
 <div class="card">
   <div class="card-title">📟 Manual Telemetry (လက်ရှိဖတ်ရှုတန်ဖိုး ထည့်ရန်)</div>
+  <div class="grid-2" style="margin-top:10px;"><div class="kpi"><div class="kpi-val" id="liveBatteryVoltage">-- V</div><div class="kpi-lbl">🔋 Battery Voltage</div></div><div class="kpi"><div class="kpi-val" id="liveBatteryCurrent">-- A</div><div class="kpi-lbl">⚡ Battery Current</div></div></div>
   <div class="notice">အင်ဗာတာမျက်နှာပြင် သို့မဟုတ် App မှ ဖတ်ထားသော တန်ဖိုးများကို ကိုယ်တိုင်ထည့်နိုင်သည်။ ဤအချက်အလက်များသည် Device မှ အလိုအလျောက်ရယူထားခြင်း မဟုတ်ပါ။</div>
   <div class="grid-2" style="margin-top:10px;">
     <div><label>Battery SOC (%)</label><input type="number" id="manualSoc" min="0" max="100" value="65"></div>
     <div><label>Solar ဝင်အား (W)</label><input type="number" id="manualSolarW" min="0" value="420"></div>
+    <div><label>Battery Voltage (V)</label><input type="number" id="manualBatteryVoltage" min="0" step="0.1" placeholder="ဥပမာ 51.2"></div>
+    <div><label>Battery Current (A) (+ အားသွင်း / − အားထုတ်)</label><input type="number" id="manualBatteryCurrent" step="0.1" placeholder="ဥပမာ +5 သို့မဟုတ် -5"></div>
   </div>
   <button class="btn-primary" style="margin-top:10px;" onclick="applyManualTelemetry()">တန်ဖိုးများ အသုံးပြုမည်</button>
   <div id="manualTelemetryStatus" class="app-watts" style="margin-top:8px;">လက်ရှိ Demo တန်ဖိုးများကို ပြသနေသည်။</div>
@@ -1382,16 +1385,24 @@ function saveInverterConnection() {
 function applyManualTelemetry() {
   const soc = Number(document.getElementById('manualSoc').value);
   const solarW = Number(document.getElementById('manualSolarW').value);
-  if (!Number.isFinite(soc) || soc < 0 || soc > 100 || !Number.isFinite(solarW) || solarW < 0) {
-    document.getElementById('manualTelemetryStatus').textContent = 'SOC ကို 0–100% နှင့် Solar W ကို 0 သို့မဟုတ် အထက် ထည့်ပါ။';
+  const voltageRaw = document.getElementById('manualBatteryVoltage').value.trim();
+  const currentRaw = document.getElementById('manualBatteryCurrent').value.trim();
+  const voltage = voltageRaw === '' ? null : Number(voltageRaw);
+  const current = currentRaw === '' ? null : Number(currentRaw);
+  if (!Number.isFinite(soc) || soc < 0 || soc > 100 || !Number.isFinite(solarW) || solarW < 0 ||
+      (voltage !== null && (!Number.isFinite(voltage) || voltage <= 0)) ||
+      (current !== null && !Number.isFinite(current))) {
+    document.getElementById('manualTelemetryStatus').textContent = 'SOC 0–100%, Solar W 0 သို့မဟုတ် အထက်၊ Voltage သုညထက်ကြီးပြီး Current ကို မှန်ကန်စွာ ထည့်ပါ။';
     return;
   }
   liveState.soc = soc;
   liveState.solarW = solarW;
+  liveState.batteryVoltage = voltage;
+  liveState.batteryCurrent = current;
   manualTelemetry = true;
   saveAppState();
   renderLive();
-  document.getElementById('manualTelemetryStatus').textContent = 'Manual တန်ဖိုး အသုံးပြုပြီး • SOC ' + soc + '% • Solar ' + solarW + ' W';
+  document.getElementById('manualTelemetryStatus').textContent = 'Manual တန်ဖိုး အသုံးပြုပြီး • SOC ' + soc + '% • Solar ' + solarW + ' W' + (voltage !== null ? ' • Battery ' + voltage + ' V' : '') + (current !== null ? ' • Current ' + current + ' A' : '');
 }
 
 function applyLiveScenario(sc) {  
@@ -1486,6 +1497,10 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   }
   const availWh = Math.max(0, ((liveState.soc - liveState.reserveSoc) / 100) * liveState.batWh);  
   
+  const batteryVoltageEl = document.getElementById('liveBatteryVoltage');
+  const batteryCurrentEl = document.getElementById('liveBatteryCurrent');
+  if (batteryVoltageEl) batteryVoltageEl.textContent = Number.isFinite(liveState.batteryVoltage) ? liveState.batteryVoltage.toFixed(1) + ' V' : '-- V';
+  if (batteryCurrentEl) batteryCurrentEl.textContent = Number.isFinite(liveState.batteryCurrent) ? (liveState.batteryCurrent > 0 ? '+' : '') + liveState.batteryCurrent.toFixed(1) + ' A' : '-- A';
   document.getElementById('liveSocBadge').textContent = `SoC ${liveState.soc}%`;  
   document.getElementById('liveSolarW').textContent = liveState.solarW + ' W';  
   document.getElementById('liveLoadW').textContent = activeW + ' W';  
@@ -1548,6 +1563,8 @@ renderInverterConnection();
 if (manualTelemetry) {
   document.getElementById('manualSoc').value = liveState.soc;
   document.getElementById('manualSolarW').value = liveState.solarW;
+  if (Number.isFinite(liveState.batteryVoltage)) document.getElementById('manualBatteryVoltage').value = liveState.batteryVoltage;
+  if (Number.isFinite(liveState.batteryCurrent)) document.getElementById('manualBatteryCurrent').value = liveState.batteryCurrent;
   document.getElementById('manualTelemetryStatus').textContent = 'သိမ်းထားသော Manual တန်ဖိုးများကို ပြန်တင်ထားသည်။';
 }
 </script>  </body>  
