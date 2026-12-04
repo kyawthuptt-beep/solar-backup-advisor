@@ -443,6 +443,7 @@
       <div class="kpi"><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">☀️ ဆိုလာထုတ်လုပ်မှု</div></div>
       <div class="kpi"><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">🏠 အိမ်သုံးဝန်အား</div></div>
     </div>
+    <div id="flowBatteryMode" class="kpi-val" style="margin-top:12px;text-align:center;font-size:1.15rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
     <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
     <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar နှင့် Load တန်ဖိုးများအပေါ် အခြေခံသည့် ခန့်မှန်းချက်သာ ဖြစ်သည်။ Grid၊ inverter နှင့် battery မှ အမှန်တကယ်တိုင်းတာထားသော အားသွင်း/အားထုတ်ဒေတာ မဟုတ်ပါ။</small>
   </div>
@@ -1457,17 +1458,24 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   const flowSolar = document.getElementById('flowSolarW');
   const flowLoad = document.getElementById('flowLoadW');
   const flowBattery = document.getElementById('flowBatteryStatus');
+  const flowMode = document.getElementById('flowBatteryMode');
   if (flowSolar) flowSolar.textContent = liveState.solarW + ' W';
   if (flowLoad) flowLoad.textContent = activeW + ' W';
-  if (flowBattery) {
+  if (flowBattery && flowMode) {
     if (netW > 0) {
-      flowBattery.textContent = '🔋 ဆိုလာထုတ်လုပ်မှုထက် Load ပိုများနေသည်။ ဘက်ထရီမှ အားထုတ်ရန် လိုနိုင်သည် — ခန့်မှန်း ' + netW + ' W';
+      flowMode.textContent = '🔋 အားထုတ်နေသည် (ခန့်မှန်း)';
+      flowMode.style.color = '#f87171';
+      flowBattery.textContent = 'ဆိုလာထုတ်လုပ်မှုထက် Load ပိုများနေသည်။ ဘက်ထရီမှ အားထုတ်ရန် လိုနိုင်သည် — ခန့်မှန်း ' + netW + ' W';
       flowBattery.className = 'warn';
     } else if (netW < 0) {
-      flowBattery.textContent = '🔋 Load ထက် ဆိုလာပိုထုတ်နေသည်။ ဘက်ထရီအားသွင်းရန် ပိုလျှံအားရှိနိုင်သည် — ခန့်မှန်း ' + Math.abs(netW) + ' W';
+      flowMode.textContent = '🔋 အားသွင်းနိုင်သည် (ခန့်မှန်း)';
+      flowMode.style.color = '#34d399';
+      flowBattery.textContent = 'Load ထက် ဆိုလာပိုထုတ်နေသည်။ ဘက်ထရီအားသွင်းရန် ပိုလျှံအားရှိနိုင်သည် — ခန့်မှန်း ' + Math.abs(netW) + ' W';
       flowBattery.className = 'notice';
     } else {
-      flowBattery.textContent = '⚖️ ဆိုလာထုတ်လုပ်မှုနှင့် Load တူညီနေသည်။ ခန့်မှန်းကွာခြားချက် 0 W';
+      flowMode.textContent = '🔋 မျှခြေအခြေအနေ (ခန့်မှန်း)';
+      flowMode.style.color = 'var(--text)';
+      flowBattery.textContent = 'ဆိုလာထုတ်လုပ်မှုနှင့် Load တူညီနေသည်။ ခန့်မှန်းကွာခြားချက် 0 W';
       flowBattery.className = 'notice';
     }
   }
