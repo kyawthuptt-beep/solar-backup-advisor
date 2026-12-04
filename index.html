@@ -438,16 +438,19 @@
       <div id="liveWarningBox"></div>  
     </div>  <div class="card">  
   <div class="card">
-    <div class="card-title">🔄 စွမ်းအင်စီးဆင်းမှု အကျဉ်းချုပ်</div>
-    <div class="grid-2" style="margin-top:10px;">
-      <div class="kpi"><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">☀️ ဆိုလာထုတ်လုပ်မှု</div></div>
-      <div class="kpi"><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">🏠 အိမ်သုံးဝန်အား</div></div>
-    </div>
-    <div id="flowBatteryMode" class="kpi-val" style="margin-top:12px;text-align:center;font-size:1.15rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
-    <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
-    <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar နှင့် Load တန်ဖိုးများအပေါ် အခြေခံသည့် ခန့်မှန်းချက်သာ ဖြစ်သည်။ Grid၊ inverter နှင့် battery မှ အမှန်တကယ်တိုင်းတာထားသော အားသွင်း/အားထုတ်ဒေတာ မဟုတ်ပါ။</small>
+  <div class="card-title">⚡ Live စွမ်းအင်စီးဆင်းမှု</div>
+  <div class="grid-2" style="margin-top:10px;">
+    <div class="kpi"><div style="font-size:1.35rem;">☀️</div><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
+    <div class="kpi"><div style="font-size:1.35rem;">🔋</div><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
+    <div class="kpi"><div style="font-size:1.35rem;">🏠</div><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">အိမ်သုံးဝန်အား</div></div>
+    <div class="kpi"><div style="font-size:1.35rem;">⚡</div><div class="kpi-val" style="font-size:0.82rem;">မချိတ်ဆက်ရသေး</div><div class="kpi-lbl">Grid မီးလိုင်း</div></div>
   </div>
-  <div class="card">
+  <div id="flowBatteryMode" class="kpi-val" style="margin-top:14px;text-align:center;font-size:1.12rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
+  <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
+  <small style="display:block;color:var(--muted);margin-top:8px;">မှတ်ချက် — Solar၊ Load နှင့် SOC တို့သည် လက်ရှိ Demo/Manual ဒေတာများဖြစ်သည်။ Grid တန်ဖိုးကို မရရှိသေးပါ။ အားသွင်း/အားထုတ်အခြေအနေသည် Solar နှင့် Load ကွာခြားချက်အပေါ် အခြေခံသည့် ခန့်မှန်းချက်သာဖြစ်ပြီး အမှန်တကယ်တိုင်းတာချက် မဟုတ်ပါ။</small>
+</div>
+
+<div class="card">
   <div class="card-title">📡 ဒေတာရင်းမြစ် အခြေအနေ</div>
   <div id="liveDataSource" class="notice">Demo တန်ဖိုးများကို ပြသနေသည်။ အင်ဗာတာမှ အလိုအလျောက်ဖတ်ရှုထားခြင်း မဟုတ်ပါ။</div>
   <small id="liveDataUpdated" style="color:var(--muted);display:block;margin-top:7px;">အလိုအလျောက်ချိတ်ဆက်မှု မတည်ဆောက်ရသေးပါ။</small>
@@ -1459,8 +1462,10 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   const flowLoad = document.getElementById('flowLoadW');
   const flowBattery = document.getElementById('flowBatteryStatus');
   const flowMode = document.getElementById('flowBatteryMode');
+  const flowSoc = document.getElementById('flowBatterySoc');
   if (flowSolar) flowSolar.textContent = liveState.solarW + ' W';
   if (flowLoad) flowLoad.textContent = activeW + ' W';
+  if (flowSoc) flowSoc.textContent = liveState.soc + '%';
   if (flowBattery && flowMode) {
     if (netW > 0) {
       flowMode.textContent = '🔋 အားထုတ်နေသည် (ခန့်မှန်း)';
