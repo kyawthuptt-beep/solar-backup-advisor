@@ -484,6 +484,13 @@
   <button class="btn-primary" style="margin-top:10px;" onclick="applyManualTelemetry()">တန်ဖိုးများ အသုံးပြုမည်</button>
   <div id="manualTelemetryStatus" class="app-watts" style="margin-top:8px;">လက်ရှိ Demo တန်ဖိုးများကို ပြသနေသည်။</div>
 </div>
+<div class="card">
+  <div class="card-title">📅 နေ့စဉ် / လစဉ် မှတ်တမ်း</div>
+  <div class="notice">Manual တန်ဖိုးများကို သိမ်းဆည်းထားသော မှတ်တမ်းဖြစ်သည်။ အလိုအလျောက် Inverter ဒေတာ မဟုတ်ပါ။ Browser ထဲတွင်သာ သိမ်းဆည်းထားသည်။</div>
+  <div id="telemetryHistorySummary" class="grid-2" style="margin-top:10px;"></div>
+  <div id="telemetryHistoryList" style="margin-top:10px;"></div>
+  <button class="btn-sm" style="margin-top:10px;" onclick="clearTelemetryHistory()">မှတ်တမ်းအားလုံး ဖျက်မည်</button>
+</div>
 
   <div class="card-title">⚡ အခြေအနေ စမ်းသပ်ရန် (Scenarios)</div>  
   <div class="chip-row" style="margin-bottom:0;">  
@@ -602,6 +609,7 @@ let liveState = {
 };  
 let inverterConnection = { brand: 'Growatt', interface: 'wifi', model: '', adapter: 'unknown', saved: false };
 let manualTelemetry = false;
+let telemetryHistory = [];
 let weatherMode = '7d';  
   
 function switchTab(tab) {  
@@ -828,7 +836,8 @@ function saveAppState() {
       },
       liveState,
       inverterConnection,
-      manualTelemetry
+      manualTelemetry,
+      telemetryHistory
     };
     localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
   } catch (error) {
@@ -875,6 +884,7 @@ function loadAppState() {
       inverterConnection = { ...inverterConnection, ...state.inverterConnection };
     }
     manualTelemetry = !!state.manualTelemetry;
+    telemetryHistory = Array.isArray(state.telemetryHistory) ? state.telemetryHistory.filter(item => item && Number.isFinite(item.timestamp)).slice(-500) : [];
     if (state.liveState && typeof state.liveState === 'object') {
       liveState = { ...liveState, ...state.liveState };
       if (Array.isArray(state.liveState.loads)) liveState.loads = state.liveState.loads;
@@ -1383,6 +1393,51 @@ function saveInverterConnection() {
   renderInverterConnection();
 }
 
+function renderTelemetryHistory() {
+  const summary = document.getElementById('telemetryHistorySummary');
+  const list = document.getElementById('telemetryHistoryList');
+  if (!summary || !list) return;
+  const now = new Date();
+  const todayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const monthKey = todayKey.slice(0, 7);
+  const todayItems = telemetryHistory.filter(item => {
+    const d = new Date(item.timestamp);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') === todayKey;
+  });
+  const monthItems = telemetryHistory.filter(item => {
+    const d = new Date(item.timestamp);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') === monthKey;
+  });
+  const average = (items, key) => {
+    const values = items.map(item => item[key]).filter(value => Number.isFinite(value));
+    return values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(0) : '--';
+  };
+  summary.innerHTML = `
+    <div class="kpi"><div class="kpi-val">${todayItems.length}</div><div class="kpi-lbl">ယနေ့ မှတ်တမ်း</div></div>
+    <div class="kpi"><div class="kpi-val">${monthItems.length}</div><div class="kpi-lbl">ယခုလ မှတ်တမ်း</div></div>
+    <div class="kpi"><div class="kpi-val">${average(todayItems, 'solarW')} W</div><div class="kpi-lbl">ယနေ့ ပျမ်းမျှ Solar</div></div>
+    <div class="kpi"><div class="kpi-val">${average(monthItems, 'soc')}%</div><div class="kpi-lbl">ယခုလ ပျမ်းမျှ SOC</div></div>`;
+  const recent = telemetryHistory.slice(-12).reverse();
+  if (!recent.length) {
+    list.innerHTML = '<div class="notice">မှတ်တမ်းမရှိသေးပါ။ Manual Telemetry မှ တန်ဖိုးများကို ထည့်ပြီး “တန်ဖိုးများ အသုံးပြုမည်” ကိုနှိပ်ပါ။</div>';
+    return;
+  }
+  list.innerHTML = recent.map(item => {
+    const d = new Date(item.timestamp);
+    const stamp = d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const voltage = Number.isFinite(item.batteryVoltage) ? item.batteryVoltage.toFixed(1) + ' V' : '-- V';
+    const current = Number.isFinite(item.batteryCurrent) ? (item.batteryCurrent > 0 ? '+' : '') + item.batteryCurrent.toFixed(1) + ' A' : '-- A';
+    return `<div class="app-item"><div><div class="app-name">${stamp}</div><div class="app-watts">Solar ${item.solarW} W • Load ${item.loadW} W • SOC ${item.soc}%</div><div class="app-watts">Battery ${voltage} • ${current}</div></div><span class="badge">Manual</span></div>`;
+  }).join('');
+}
+
+function clearTelemetryHistory() {
+  if (!confirm('သိမ်းဆည်းထားသော Manual မှတ်တမ်းအားလုံးကို ဖျက်မှာ သေချာပါသလား။')) return;
+  telemetryHistory = [];
+  saveAppState();
+  renderTelemetryHistory();
+}
+
 function applyManualTelemetry() {
   const soc = Number(document.getElementById('manualSoc').value);
   const solarW = Number(document.getElementById('manualSolarW').value);
@@ -1401,8 +1456,11 @@ function applyManualTelemetry() {
   liveState.batteryVoltage = voltage;
   liveState.batteryCurrent = current;
   manualTelemetry = true;
+  telemetryHistory.push({ timestamp: Date.now(), soc, solarW, loadW: liveState.loads.reduce((sum, item) => sum + (item.on ? item.watts : 0), 0), batteryVoltage: voltage, batteryCurrent: current, source: 'Manual' });
+  telemetryHistory = telemetryHistory.slice(-500);
   saveAppState();
   renderLive();
+  renderTelemetryHistory();
   document.getElementById('manualTelemetryStatus').textContent = 'Manual တန်ဖိုး အသုံးပြုပြီး • SOC ' + soc + '% • Solar ' + solarW + ' W' + (voltage !== null ? ' • Battery ' + voltage + ' V' : '') + (current !== null ? ' • Current ' + current + ' A' : '');
 }
 
@@ -1577,6 +1635,7 @@ loadWeatherTownships();
 renderForecast();  
 renderLive();
 renderInverterConnection();
+renderTelemetryHistory();
 if (manualTelemetry) {
   document.getElementById('manualSoc').value = liveState.soc;
   document.getElementById('manualSolarW').value = liveState.solarW;
