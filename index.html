@@ -1418,6 +1418,14 @@ function renderTelemetryHistory() {
     <div class="kpi"><div class="kpi-val">${monthItems.length}</div><div class="kpi-lbl">ယခုလ မှတ်တမ်း</div></div>
     <div class="kpi"><div class="kpi-val">${average(todayItems, 'solarW')} W</div><div class="kpi-lbl">ယနေ့ ပျမ်းမျှ Solar</div></div>
     <div class="kpi"><div class="kpi-val">${average(monthItems, 'soc')}%</div><div class="kpi-lbl">ယခုလ ပျမ်းမျှ SOC</div></div>`;
+  const sumEnergy = (items, key) => items.reduce((sum, item) => sum + (Number.isFinite(item[key]) ? item[key] : 0), 0);
+  summary.innerHTML += `
+    <div class="kpi"><div class="kpi-val">${sumEnergy(todayItems, 'solarKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယနေ့ Solar ခန့်မှန်းစွမ်းအင်</div></div>
+    <div class="kpi"><div class="kpi-val">${sumEnergy(todayItems, 'chargeKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယနေ့ Battery အားသွင်း ခန့်မှန်း</div></div>
+    <div class="kpi"><div class="kpi-val">${sumEnergy(todayItems, 'dischargeKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယနေ့ Battery အားထုတ် ခန့်မှန်း</div></div>
+    <div class="kpi"><div class="kpi-val">${sumEnergy(monthItems, 'solarKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယခုလ Solar ခန့်မှန်းစွမ်းအင်</div></div>
+    <div class="kpi"><div class="kpi-val">${sumEnergy(monthItems, 'chargeKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယခုလ Battery အားသွင်း</div></div>
+    <div class="kpi"><div class="kpi-val">${sumEnergy(monthItems, 'dischargeKwhInterval').toFixed(2)} kWh</div><div class="kpi-lbl">ယခုလ Battery အားထုတ်</div></div>`;
   const recent = telemetryHistory.slice(-12).reverse();
   if (!recent.length) {
     list.innerHTML = '<div class="notice">မှတ်တမ်းမရှိသေးပါ။ Manual Telemetry မှ တန်ဖိုးများကို ထည့်ပြီး “တန်ဖိုးများ အသုံးပြုမည်” ကိုနှိပ်ပါ။</div>';
@@ -1428,7 +1436,7 @@ function renderTelemetryHistory() {
     const stamp = d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const voltage = Number.isFinite(item.batteryVoltage) ? item.batteryVoltage.toFixed(1) + ' V' : '-- V';
     const current = Number.isFinite(item.batteryCurrent) ? (item.batteryCurrent > 0 ? '+' : '') + item.batteryCurrent.toFixed(1) + ' A' : '-- A';
-    return `<div class="app-item"><div><div class="app-name">${stamp}</div><div class="app-watts">Solar ${item.solarW} W • Load ${item.loadW} W • SOC ${item.soc}%</div><div class="app-watts">Battery ${voltage} • ${current}</div></div><span class="badge">Manual</span></div>`;
+    return `<div class="app-item"><div><div class="app-name">${stamp}</div><div class="app-watts">Solar ${item.solarW} W • Load ${item.loadW} W • SOC ${item.soc}%</div><div class="app-watts">Battery ${voltage} • ${current}</div><div class="app-watts">ကြားကာလ ခန့်မှန်း — Solar ${Number.isFinite(item.solarKwhInterval) ? item.solarKwhInterval.toFixed(3) + ' kWh' : '--'} • အားသွင်း ${Number.isFinite(item.chargeKwhInterval) ? item.chargeKwhInterval.toFixed(3) + ' kWh' : '--'} • အားထုတ် ${Number.isFinite(item.dischargeKwhInterval) ? item.dischargeKwhInterval.toFixed(3) + ' kWh' : '--'}</div></div><span class="badge">Manual</span></div>`;
   }).join('');
 }
 
@@ -1457,7 +1465,25 @@ function applyManualTelemetry() {
   liveState.batteryVoltage = voltage;
   liveState.batteryCurrent = current;
   manualTelemetry = true;
-  telemetryHistory.push({ timestamp: Date.now(), soc, solarW, loadW: liveState.loads.reduce((sum, item) => sum + (item.on ? item.watts : 0), 0), batteryVoltage: voltage, batteryCurrent: current, source: 'Manual' });
+  const timestamp = Date.now();
+  const loadW = liveState.loads.reduce((sum, item) => sum + (item.on ? item.watts : 0), 0);
+  const previous = telemetryHistory.length ? telemetryHistory[telemetryHistory.length - 1] : null;
+  let solarKwhInterval = null, loadKwhInterval = null, chargeKwhInterval = null, dischargeKwhInterval = null;
+  const intervalHours = previous ? (timestamp - previous.timestamp) / 3600000 : 0;
+  if (previous && intervalHours > 0 && intervalHours <= 6) {
+    solarKwhInterval = ((previous.solarW + solarW) / 2) * intervalHours / 1000;
+    loadKwhInterval = ((previous.loadW + loadW) / 2) * intervalHours / 1000;
+    if (Number.isFinite(previous.batteryVoltage) && Number.isFinite(previous.batteryCurrent) &&
+        Number.isFinite(voltage) && Number.isFinite(current)) {
+      const previousBatteryW = previous.batteryVoltage * previous.batteryCurrent;
+      const currentBatteryW = voltage * current;
+      const averageBatteryW = (previousBatteryW + currentBatteryW) / 2;
+      if (averageBatteryW > 0) chargeKwhInterval = averageBatteryW * intervalHours / 1000;
+      else if (averageBatteryW < 0) dischargeKwhInterval = Math.abs(averageBatteryW) * intervalHours / 1000;
+    }
+  }
+  telemetryHistory.push({ timestamp, soc, solarW, loadW, batteryVoltage: voltage, batteryCurrent: current,
+    solarKwhInterval, loadKwhInterval, chargeKwhInterval, dischargeKwhInterval, source: 'Manual' });
   telemetryHistory = telemetryHistory.slice(-500);
   saveAppState();
   renderLive();
