@@ -1852,7 +1852,7 @@ const languageTranslations = [
 ];
 const languageTextOriginals = new WeakMap();
 const languageAttributeOriginals = new WeakMap();
-let appLanguage = localStorage.getItem('solar-app-language') || 'my';
+let appLanguage = localStorage.getItem('solar-app-language') || 'en';
 function translateLanguageText(value, language) {
   if (language === 'my') return value;
   return languageTranslations.reduce((out, pair) => out.split(pair[0]).join(pair[1]), value);
