@@ -234,6 +234,40 @@
 .live-flow-grid .kpi:nth-child(4) { background:rgba(168,85,247,.13); border:1px solid rgba(168,85,247,.48); }
 .live-flow-grid .kpi:nth-child(5) { background:rgba(148,163,184,.10); border:1px solid rgba(148,163,184,.35); }
 @media (min-width:560px) { .live-flow-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Central battery energy-flow map, designed for mobile screens */
+.energy-map {
+  display:grid; grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr) 38px minmax(0,1fr);
+  grid-template-rows:auto 34px auto 34px auto;
+  align-items:center; justify-items:stretch; gap:4px 2px;
+  padding:14px 7px; border:1px solid rgba(125,211,252,.32);
+  border-radius:16px; background:radial-gradient(circle at 50% 48%,rgba(14,116,144,.22),rgba(2,12,25,.78) 72%);
+}
+.energy-node {
+  min-width:0; min-height:108px; padding:9px 4px; border-radius:13px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; gap:3px; border:1px solid rgba(148,163,184,.35);
+  background:rgba(15,23,42,.92); color:#eaf6ff;
+}
+.energy-node strong {font-size:.72rem;line-height:1.25}
+.energy-node b {font-size:.86rem;color:#fff;overflow-wrap:anywhere}
+.energy-node small {font-size:.62rem;color:#bfd0df;line-height:1.35}
+.energy-icon {font-size:1.8rem;line-height:1.2}
+.solar-node {grid-column:3;grid-row:1;border-color:#f59e0b;background:rgba(120,75,8,.24)}
+.inverter-node {grid-column:1;grid-row:3;border-color:#38bdf8}
+.battery-node {grid-column:3;grid-row:3;min-height:128px;border:2px solid #10b981;background:linear-gradient(145deg,rgba(6,95,70,.45),rgba(15,23,42,.96));box-shadow:0 0 18px rgba(16,185,129,.18)}
+.home-node {grid-column:5;grid-row:3;border-color:#38bdf8;background:rgba(8,76,110,.25)}
+.grid-node {grid-column:3;grid-row:5;opacity:.72}
+.map-link {display:flex;align-items:center;justify-content:center;color:#64748b;font-size:1.7rem;font-weight:900;min-height:30px}
+.solar-to-battery {grid-column:3;grid-row:2}
+.inverter-to-battery {grid-column:2;grid-row:3}
+.battery-to-home {grid-column:4;grid-row:3}
+.grid-link {grid-column:3;grid-row:4}
+.map-link.active {color:#34d399;text-shadow:0 0 10px rgba(52,211,153,.8)}
+.map-link.active span {animation:flowPulse 1s ease-in-out infinite alternate}
+@keyframes flowPulse {from{transform:scale(.88);opacity:.55}to{transform:scale(1.18);opacity:1}}
+@media(max-width:380px){.energy-map{grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr) 27px minmax(0,1fr);padding:10px 4px}.energy-node{min-height:100px;padding:7px 2px}.energy-node strong{font-size:.65rem}.energy-node small{font-size:.56rem}.energy-icon{font-size:1.55rem}.battery-node{min-height:120px}}
+
 </style>  
 </head>  
 <body>  
@@ -469,19 +503,22 @@
   <div class="card live-flow-card">
   <div class="card-title">⚡ လက်ရှိ စွမ်းအင်စီးဆင်းမှု</div>
   <div class="live-flow-subtitle">ဆိုလာမှ ထုတ်လုပ်သော လျှပ်စစ်အား ဘက်ထရီနှင့် အိမ်သုံးဝန်အားသို့ မည်သို့စီးဆင်းနေသည်ကို ကြည့်ရှုနိုင်ပါသည်။</div>
-  <div class="live-flow-route">
-    <div class="route-node"><span class="route-icon">☀️</span><span>Solar</span></div>
-    <span class="route-arrow">➜</span>
-    <div class="route-node"><span class="route-icon">🔋</span><span>Battery</span></div>
-    <span class="route-arrow">➜</span>
-    <div class="route-node"><span class="route-icon">🏠</span><span>အိမ်သုံး</span></div>
+  <div class="energy-map" role="img" aria-label="Solar, battery, home load and grid energy flow diagram">
+    <div class="energy-node solar-node"><span class="energy-icon">☀️</span><strong>Solar Panel</strong><b id="mapSolarW">0 W</b><small>ဆိုလာထုတ်လုပ်မှု</small></div>
+    <div class="map-link solar-to-battery" id="mapSolarLink"><span>↓</span></div>
+    <div class="energy-node inverter-node"><span class="energy-icon">⚡</span><strong>Inverter</strong><small>SPF 6000 ES PLUS</small></div>
+    <div class="map-link inverter-to-battery"><span>→</span></div>
+    <div class="energy-node battery-node"><span class="energy-icon">🔋</span><strong>Battery</strong><b id="mapBatterySoc">65%</b><small id="mapBatteryMode">အခြေအနေ စောင့်ကြည့်နေသည်</small><small id="mapBatteryPower">Power -- W</small></div>
+    <div class="map-link battery-to-home" id="mapLoadLink"><span>→</span></div>
+    <div class="energy-node home-node"><span class="energy-icon">🏠</span><strong>Home Load</strong><b id="mapLoadW">0 W</b><small>အိမ်သုံးဝန်အား</small></div>
+    <div class="map-link grid-link"><span>↑</span></div>
+    <div class="energy-node grid-node"><span class="energy-icon">🌐</span><strong>Grid</strong><b>မချိတ်ဆက်ရသေး</b><small>မီးလိုင်းဒေတာ မရရှိသေး</small></div>
   </div>
   <div class="grid-2 live-flow-grid" style="margin-top:10px;">
-    <div class="kpi"><div style="font-size:1.35rem;">☀️</div><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
-    <div class="kpi"><div style="font-size:1.35rem;">🔋</div><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
-    <div class="kpi"><div style="font-size:1.35rem;">🏠</div><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">အိမ်သုံးဝန်အား</div></div>
-    <div class="kpi"><div style="font-size:1.35rem;">🔌</div><div class="kpi-val" id="flowBatteryPowerW">-- W</div><div class="kpi-lbl">ဘက်ထရီ Power</div></div>
-    <div class="kpi"><div style="font-size:1.35rem;">⚡</div><div class="kpi-val" style="font-size:0.82rem;">မချိတ်ဆက်ရသေး</div><div class="kpi-lbl">Grid မီးလိုင်း</div></div>
+    <div class="kpi"><div class="kpi-val" id="flowSolarW">0 W</div><div class="kpi-lbl">ဆိုလာထုတ်လုပ်မှု</div></div>
+    <div class="kpi"><div class="kpi-val" id="flowBatterySoc">65%</div><div class="kpi-lbl">ဘက်ထရီ SOC</div></div>
+    <div class="kpi"><div class="kpi-val" id="flowLoadW">0 W</div><div class="kpi-lbl">အိမ်သုံးဝန်အား</div></div>
+    <div class="kpi"><div class="kpi-val" id="flowBatteryPowerW">-- W</div><div class="kpi-lbl">ဘက်ထရီ Power</div></div>
   </div>
   <div id="flowBatteryMode" class="kpi-val" style="margin-top:14px;text-align:center;font-size:1.12rem;">🔋 အခြေအနေ စောင့်ကြည့်နေသည်</div>
   <div id="flowBatteryStatus" class="notice" style="margin-top:10px;">ဘက်ထရီစီးဆင်းမှုကို ခန့်မှန်းတွက်ချက်နေသည်။</div>
@@ -1596,6 +1633,20 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   const flowBattery = document.getElementById('flowBatteryStatus');
   const flowMode = document.getElementById('flowBatteryMode');
   const flowSoc = document.getElementById('flowBatterySoc');
+  const mapSolarW = document.getElementById('mapSolarW');
+  const mapBatterySoc = document.getElementById('mapBatterySoc');
+  const mapLoadW = document.getElementById('mapLoadW');
+  const mapBatteryMode = document.getElementById('mapBatteryMode');
+  const mapBatteryPower = document.getElementById('mapBatteryPower');
+  if (mapSolarW) mapSolarW.textContent = liveState.solarW + ' W';
+  if (mapBatterySoc) mapBatterySoc.textContent = liveState.soc + '%';
+  if (mapLoadW) mapLoadW.textContent = activeW + ' W';
+  if (mapBatteryPower) mapBatteryPower.textContent = flowHasBatteryPower ? 'Power ' + (liveState.batteryVoltage * Math.abs(liveState.batteryCurrent)).toFixed(0) + ' W' : 'Power -- W';
+  const solarLink = document.getElementById('mapSolarLink');
+  const loadLink = document.getElementById('mapLoadLink');
+  if (solarLink) solarLink.classList.toggle('active', netW < 0);
+  if (loadLink) loadLink.classList.toggle('active', netW > 0);
+  if (mapBatteryMode) mapBatteryMode.textContent = netW < 0 ? 'ခန့်မှန်း အားဝင်နေသည်' : netW > 0 ? 'ခန့်မှန်း အားထုတ်နေသည်' : 'မျှခြေအခြေအနေ';
   if (flowSolar) flowSolar.textContent = liveState.solarW + ' W';
   if (flowLoad) flowLoad.textContent = activeW + ' W';
   if (flowSoc) flowSoc.textContent = liveState.soc + '%';
