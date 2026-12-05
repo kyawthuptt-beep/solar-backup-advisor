@@ -75,6 +75,7 @@ main{max-width:720px;margin:auto;padding:13px}.screen{display:none}.screen.on{di
 @media(max-width:380px){.shine-flow-node .round{width:66px;height:66px}.shine-flow-node.inverter .round{width:88px;height:88px}.shine-totals{font-size:10px}}
 
 /* Dashboard layout aligned to the supplied ShinePhone screenshots */
+body:has(#dashboard.on) .top{display:none}
 .shine-dashboard-head{display:flex;align-items:center;justify-content:center;position:relative;padding:3px 0 12px;margin:0 0 5px}
 .shine-dashboard-head h2{font-size:19px;font-weight:500;margin:0}
 .shine-dashboard-head .head-actions{position:absolute;right:0;display:flex;gap:9px}
@@ -266,7 +267,8 @@ async function loadWeather(){
   const fmt=t=>{try{return new Date(t).toLocaleTimeString(lang==="my"?"my-MM":"en-US",{hour:"numeric",minute:"2-digit"})}catch(e){return t.slice(11,16)}};
   now.innerHTML='<div class="weatherHero"><div class="weatherIcon">'+icon(c.weather_code)+'</div><div><div class="weatherTemp">'+temp+'°C</div><div>'+tr(label(c.weather_code))+'</div><div class="weatherMeta">'+tr("feelsLike")+": "+feel+'°C</div></div></div>';
   metrics.hidden=false;metrics.innerHTML='<div class="weatherMetric"><b>'+humidity+'%</b><small>'+tr("humidity")+'</small></div><div class="weatherMetric"><b>'+rainProb+'%</b><small>'+tr("rainChance")+'</small></div><div class="weatherMetric"><b>'+wind+' km/h</b><small>'+tr("wind")+'</small></div>';
-  document.getElementById("sunriseTime").textContent=fmt(day.sunrise[0]);document.getElementById("sunsetTime").textContent=fmt(day.sunset[0]);document.getElementById("dashboardWeatherLine").textContent=label(c.weather_code)+" · "+temp+"°C";document.getElementById("dashboardWeatherIcon").textContent=icon(c.weather_code);\n  forecast.innerHTML='<div class="forecastList">'+day.time.map((date,i)=>'<div class="forecastDay"><small>'+new Date(date+"T12:00:00").toLocaleDateString(lang==="my"?"my-MM":"en-US",{weekday:"short"})+'</small><div class="ficon">'+icon(day.weather_code[i])+'</div><b>'+Math.round(day.temperature_2m_max[i])+'°</b><small>'+Math.round(day.temperature_2m_min[i])+'°</small></div>').join("")+'</div><div class="weatherMeta" style="margin-top:9px">'+tr("sunrise")+": "+fmt(day.sunrise[0])+" · "+tr("sunset")+": "+fmt(day.sunset[0])+'</div>';
+  document.getElementById("sunriseTime").textContent=fmt(day.sunrise[0]);document.getElementById("sunsetTime").textContent=fmt(day.sunset[0]);document.getElementById("dashboardWeatherLine").textContent=tr(label(c.weather_code))+" · "+temp+"°C";document.getElementById("dashboardWeatherIcon").textContent=icon(c.weather_code);
+  forecast.innerHTML='<div class="forecastList">'+day.time.map((date,i)=>'<div class="forecastDay"><small>'+new Date(date+"T12:00:00").toLocaleDateString(lang==="my"?"my-MM":"en-US",{weekday:"short"})+'</small><div class="ficon">'+icon(day.weather_code[i])+'</div><b>'+Math.round(day.temperature_2m_max[i])+'°</b><small>'+Math.round(day.temperature_2m_min[i])+'°</small></div>').join("")+'</div><div class="weatherMeta" style="margin-top:9px">'+tr("sunrise")+": "+fmt(day.sunrise[0])+" · "+tr("sunset")+": "+fmt(day.sunset[0])+'</div>';
   document.getElementById("weatherUpdated").textContent=new Date().toLocaleTimeString(lang==="my"?"my-MM":"en-US",{hour:"numeric",minute:"2-digit"});
  }catch(e){now.className="weatherError";now.textContent=tr("weatherUnavailable");forecast.textContent="—";metrics.hidden=true;}
 }
