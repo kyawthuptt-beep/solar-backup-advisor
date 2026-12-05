@@ -854,9 +854,26 @@ language();setTheme();renderLocalPlants();initWeatherLocation();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
 </script></body></html>
 <style>
-/* Current Power: text only for now; remove the icon completely */
-#dashboard .shine-current-band{display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;text-align:center!important;white-space:nowrap!important}
-#dashboard .shine-current-band>.current-power-inline-icon{display:none!important}
-#dashboard .shine-current-band>span{display:inline-block!important;position:static!important;float:none!important;flex:none!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;color:var(--ink)!important;font-size:14px!important;line-height:1.4!important;text-align:center!important;white-space:nowrap!important}
+/* Current Power: remove all icon artwork and decorative pseudo-elements; keep text only */
+#dashboard .shine-current-band{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:0!important;text-align:center!important;
+  white-space:nowrap!important;background:none!important;
+}
+#dashboard .shine-current-band::before,
+#dashboard .shine-current-band::after,
+#dashboard .shine-current-band>.current-power-inline-icon,
+#dashboard .shine-current-band svg,
+#dashboard .shine-current-band img,
+#dashboard .shine-current-band i{
+  content:none!important;display:none!important;width:0!important;height:0!important;
+  margin:0!important;padding:0!important;background:none!important;
+}
+#dashboard .shine-current-band>span{
+  display:inline-block!important;position:static!important;float:none!important;
+  flex:none!important;width:auto!important;height:auto!important;margin:0!important;
+  padding:0!important;color:var(--ink)!important;font-size:14px!important;
+  line-height:1.4!important;text-align:center!important;white-space:nowrap!important;
+}
 @media(max-width:380px){#dashboard .shine-current-band>span{font-size:13px!important}}
 </style>
