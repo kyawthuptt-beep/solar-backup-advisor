@@ -1966,43 +1966,43 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 /* Burmese / English language switch */
 const languageTranslations = [
-  ['Overview', 'Overview'],
-  ['Plants', 'Plants'],
-  ['Devices', 'Devices'],
-  ['Reports', 'Reports'],
-  ['More', 'More'],
-  ['My Plants', 'My Plants'],
-  ['Residential · Solar + Battery', 'Residential · Solar + Battery'],
-  ['Not connected', 'Not connected'],
-  ['PV capacity', 'PV capacity'],
-  ['Inverter rating', 'Inverter rating'],
-  ['Battery nominal', 'Battery nominal'],
-  ['Plant equipment', 'Plant equipment'],
-  ['Solar panels', 'Solar panels'],
-  ['Felicity LiFePO₄ battery', 'Felicity LiFePO₄ battery'],
-  ['View device list', 'View device list'],
-  ['Device list', 'Device list'],
-  ['Inverter · 6 kW · Wi-Fi / GPRS monitoring supported', 'Inverter · 6 kW · Wi-Fi / GPRS monitoring supported'],
-  ['PV input', 'PV input'],
-  ['AC output', 'AC output'],
-  ['Battery voltage', 'Battery voltage'],
-  ['Temperature', 'Temperature'],
-  ['Battery · 51.2 V · 300 Ah · 15.36 kWh nominal', 'Battery · 51.2 V · 300 Ah · 15.36 kWh nominal'],
-  ['BMS not connected', 'BMS not connected'],
-  ['State of charge', 'State of charge'],
-  ['State of health', 'State of health'],
-  ['Pack voltage', 'Pack voltage'],
-  ['Pack current', 'Pack current'],
-  ['Configure connection', 'Configure connection'],
-  ['Reports & history', 'Reports & history'],
-  ['Plant events & alarms', 'Plant events & alarms'],
-  ['Settings & tools', 'Settings & tools'],
-  ['Change language', 'Change language'],
-  ['Install app', 'Install app'],
-  ['Smart Energy', 'Smart Energy'],
-  ['Battery backup', 'Battery backup'],
-  ['Weather forecast', 'Weather forecast'],
-  ['System planner & connection', 'System planner & connection'],
+  ['အနှစ်ချုပ်', 'Overview'],
+  ['ဆိုလာစက်ရုံများ', 'Plants'],
+  ['စက်ပစ္စည်းများ', 'Devices'],
+  ['အစီရင်ခံစာ', 'Reports'],
+  ['အခြား', 'More'],
+  ['ကျွန်ုပ်၏ ဆိုလာစနစ်များ', 'My Plants'],
+  ['အိမ်သုံး · ဆိုလာ + ဘက်ထရီ', 'Residential · Solar + Battery'],
+  ['ချိတ်ဆက်မထားပါ', 'Not connected'],
+  ['ဆိုလာပြား စွမ်းအား', 'PV capacity'],
+  ['အင်ဗာတာ အဆင့်သတ်မှတ်စွမ်းအား', 'Inverter rating'],
+  ['ဘက်ထရီ စုစုပေါင်းစွမ်းအင်', 'Battery nominal'],
+  ['စနစ်ပစ္စည်းများ', 'Plant equipment'],
+  ['ဆိုလာပြားများ', 'Solar panels'],
+  ['Felicity LiFePO₄ ဘက်ထရီ', 'Felicity LiFePO₄ battery'],
+  ['စက်ပစ္စည်းစာရင်း ကြည့်ရန်', 'View device list'],
+  ['စက်ပစ္စည်းစာရင်း', 'Device list'],
+  ['အင်ဗာတာ · 6 kW · Wi-Fi / GPRS စောင့်ကြည့်မှု ပံ့ပိုးသည်', 'Inverter · 6 kW · Wi-Fi / GPRS monitoring supported'],
+  ['ဆိုလာအဝင်အား', 'PV input'],
+  ['AC အထွက်အား', 'AC output'],
+  ['ဘက်ထရီဗို့အား', 'Battery voltage'],
+  ['အပူချိန်', 'Temperature'],
+  ['ဘက်ထရီ · 51.2 V · 300 Ah · 15.36 kWh စုစုပေါင်း', 'Battery · 51.2 V · 300 Ah · 15.36 kWh nominal'],
+  ['BMS မချိတ်ဆက်ရသေးပါ', 'BMS not connected'],
+  ['အားလက်ကျန်နှုန်း', 'State of charge'],
+  ['ဘက်ထရီကျန်းမာရေး', 'State of health'],
+  ['ဘက်ထရီအထုပ် ဗို့အား', 'Pack voltage'],
+  ['ဘက်ထရီအထုပ် လျှပ်စီး', 'Pack current'],
+  ['ချိတ်ဆက်မှု ပြင်ဆင်ရန်', 'Configure connection'],
+  ['အစီရင်ခံစာနှင့် မှတ်တမ်း', 'Reports & history'],
+  ['စနစ်ဖြစ်ရပ်များနှင့် သတိပေးချက်များ', 'Plant events & alarms'],
+  ['ဆက်တင်များနှင့် ကိရိယာများ', 'Settings & tools'],
+  ['ဘာသာစကား ပြောင်းရန်', 'Change language'],
+  ['App ထည့်သွင်းရန်', 'Install app'],
+  ['စမတ်စွမ်းအင်', 'Smart Energy'],
+  ['ဘက်ထရီ အရန်ခံနိုင်ချိန်', 'Battery backup'],
+  ['ရာသီဥတု ခန့်မှန်းချက်', 'Weather forecast'],
+  ['စနစ်တွက်ချက်မှုနှင့် ချိတ်ဆက်မှု', 'System planner & connection'],
 
   ['လက်ရှိ ဘက်ထရီ ခံနိုင်ချိန် (Reserve 20% ထိ)', 'Battery runtime (down to 20% reserve)'],
   ['ဆိုလာဝင်အား', 'Solar input'],
@@ -2435,8 +2435,11 @@ const languageTextOriginals = new WeakMap();
 const languageAttributeOriginals = new WeakMap();
 let appLanguage = localStorage.getItem('solar-app-language') || 'en';
 function translateLanguageText(value, language) {
-  if (language === 'my') return value;
-  return [...languageTranslations].sort((a, b) => b[0].length - a[0].length).reduce((out, pair) => out.split(pair[0]).join(pair[1]), value);
+  const pairs = [...languageTranslations];
+  if (language === 'my') {
+    return pairs.sort((a, b) => b[1].length - a[1].length).reduce((out, pair) => out.split(pair[1]).join(pair[0]), value);
+  }
+  return pairs.sort((a, b) => b[0].length - a[0].length).reduce((out, pair) => out.split(pair[0]).join(pair[1]), value);
 }
 function applyLanguageToNode(node) {
   if (node.nodeType === Node.TEXT_NODE) {
