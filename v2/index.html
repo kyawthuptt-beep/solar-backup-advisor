@@ -230,7 +230,7 @@ body:has(#dashboard.on) .top{display:none}
 <section id="grohome" class="screen"><div class="barhead"><h2 data-t="homeEnergy">Home energy</h2></div><div class="card"><p data-t="grohomeIntro">Smart home energy management.</p><div class="notice" data-t="grohomePending">No compatible GroHome devices are connected.</div></div></section>
 <section id="service" class="screen"><div class="barhead"><h2 data-t="service">Service</h2></div><div class="card"><div class="rowitem"><span data-t="alarmRecords">Alarm records</span><button data-open="alarms" data-t="view">View</button></div><div class="rowitem"><span data-t="history">Historical data</span><button data-open="history" data-t="view">View</button></div><div class="rowitem"><span data-t="planner">Solar planner</span><button data-open="planner" data-t="open">Open</button></div><div class="rowitem"><span data-t="homeEnergy">Home energy</span><button data-open="grohome" data-t="open">Open</button></div><div class="rowitem"><span data-t="support">Support</span><span class="muted" data-t="notConnected">Not connected</span></div></div></section>
 <section id="planner" class="screen"><div class="barhead"><h2 data-t="planner">Solar planner</h2></div><div class="card"><p class="muted tiny" data-t="plannerIntro">Equipment-only estimate. Installation, warranty and delivery excluded.</p><label data-t="targetKw">Target PV size (kW)</label><input class="field" id="targetKw" type="number" value="5" min=".5" step=".5"><label data-t="panelWatt">Panel wattage (W)</label><input class="field" id="panelWatt" type="number" value="590"><label data-t="panelUnitPrice">Panel unit price (MMK)</label><input class="field" id="panelUnitPrice" type="number" data-placeholder="shopPricePlaceholder" placeholder="Enter current shop price"><button class="primary" id="calc" style="margin-top:12px" data-t="calculate">Calculate</button><div id="calcResult" class="notice" data-t="calcHint">Enter a verified market price to estimate equipment cost.</div></div></section>
-<section id="me" class="screen"><div class="barhead"><h2 data-t="me">Me</h2></div><div class="card"><div class="rowitem"><span data-t="language">Language</span><button id="language2">မြန်မာ</button></div><div class="rowitem"><span data-t="appearance">Appearance</span><button id="theme2">☾</button></div><div class="rowitem"><span data-t="service">Service</span><button data-open="service" data-t="open">Open</button></div><div class="rowitem"><span data-t="alarmRecords">Alarm records</span><button data-open="alarms" data-t="view">View</button></div><div class="rowitem"><span data-t="dataSource">Data source</span><span class="tag" data-t="demo">DEMO / MANUAL</span></div><div class="rowitem"><span data-t="appVersion">App version</span><b>2.1 Preview</b></div></div></section>
+<section id="me" class="screen"><div class="barhead"><h2 data-t="me">Me</h2></div><div class="card"><div class="rowitem"><span data-t="language">Language</span><button id="language2" type="button" onclick="toggleLang()">မြန်မာ</button></div><div class="rowitem"><span data-t="appearance">Appearance</span><button id="theme2">☾</button></div><div class="rowitem"><span data-t="service">Service</span><button data-open="service" data-t="open">Open</button></div><div class="rowitem"><span data-t="alarmRecords">Alarm records</span><button data-open="alarms" data-t="view">View</button></div><div class="rowitem"><span data-t="dataSource">Data source</span><span class="tag" data-t="demo">DEMO / MANUAL</span></div><div class="rowitem"><span data-t="appVersion">App version</span><b>2.1 Preview</b></div></div></section>
 </main>
 <nav class="nav" aria-label="Main navigation"><button class="active" data-screen="dashboard"><span>◴</span><i data-t="navDashboard">Dashboard</i></button><button data-screen="plant"><span>▣</span><i data-t="navPlant">Plant</i></button><button data-screen="service"><span>♡</span><i data-t="navService">Service</i></button><button data-screen="me"><span>♙</span><i data-t="navMe">Me</i></button></nav>
 <script>
@@ -271,12 +271,14 @@ function language(){
   document.documentElement.setAttribute("data-language",lang);
 }
 function toggleLang(){
-  lang=lang==="en"?"my":"en";
+  lang=(lang==="en")?"my":"en";
   try{localStorage.setItem("solar-v2-lang",lang)}catch(e){}
   language();
+  document.documentElement.setAttribute("data-language",lang);
   const period=document.querySelector("[data-hist].sel")?.dataset.hist||"day";
   if(typeof updateHistoryPeriod==="function")updateHistoryPeriod(period);
   if(typeof loadWeather==="function")loadWeather();
+  return false;
 }
 function setTheme(){document.documentElement.dataset.theme=theme;document.getElementById("theme").textContent=theme==="light"?"☾":"☼";document.getElementById("theme2").textContent=theme==="light"?"☾":"☼"}
 function toggleTheme(){theme=theme==="light"?"dark":"light";localStorage.setItem("solar-v2-theme",theme);setTheme()}
@@ -288,7 +290,7 @@ document.querySelectorAll('[data-open][role="button"]').forEach(b=>b.addEventLis
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
 document.getElementById("plantList").addEventListener("click",e=>{if(e.target.closest(".plantcard"))show("plantDetail")});
 document.getElementById("copyApiRequest").onclick=async()=>{const message=lang==="en"?T.en.apiRequestText:T.my.apiRequestText;try{await navigator.clipboard.writeText(message);document.getElementById("copyApiRequest").textContent=T[lang].copiedApiRequest;setTimeout(()=>{document.getElementById("copyApiRequest").textContent=T[lang].copyApiRequest},2200)}catch(e){alert(message)}};
-document.getElementById("language2").onclick=toggleLang;document.getElementById("theme").onclick=toggleTheme;document.getElementById("theme2").onclick=toggleTheme;
+document.getElementById("theme").onclick=toggleTheme;document.getElementById("theme2").onclick=toggleTheme;
 const shineMonth=document.getElementById("shineMonth");shineMonth.value=new Date().toISOString().slice(0,7);
 document.querySelectorAll("#shinePeriod button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#shinePeriod button").forEach(x=>x.classList.remove("active"));b.classList.add("active");shineMonth.style.display=b.dataset.period==="day"?"none":"block";});
 shineMonth.style.display="none";
