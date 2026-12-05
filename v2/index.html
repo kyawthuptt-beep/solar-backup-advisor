@@ -447,6 +447,46 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
  #dashboard .shine-metric small{font-size:10px}
 }
 
+
+/* Plant power-flow composition refined to match ShinePhone reference */
+#plant .shine-hero{min-height:205px;padding:16px 18px 14px;background:linear-gradient(180deg,#183b63a8 0%,#101a2cc9 100%),linear-gradient(135deg,#54799b,#203d62 58%,#101c31)}
+#plant .shine-roof{right:-8px;bottom:-1px;width:94%;height:126px;transform:skewY(-10deg);border:2px solid #b8d5eb77;background:repeating-linear-gradient(90deg,#17385f 0 42px,#9dc2e05c 43px 45px),repeating-linear-gradient(0deg,transparent 0 24px,#b4d0e855 25px 27px);opacity:.9}
+#plant .shine-today{margin:18px 0 23px}
+#plant .shine-totals{font-size:11px}
+#plant .shine-flow-card{padding:14px 10px 11px;overflow:hidden}
+#plant .shine-pv{padding:8px 0 0;font-size:13px}
+#plant .shine-pv strong{font-size:22px}
+#plant .shine-down{font-size:18px;line-height:1.05;margin:2px 0;color:#52d8a5}
+#plant .shine-flow-main{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.12fr) 36px minmax(0,1fr);align-items:center;gap:2px;margin:9px 0 6px}
+#plant .shine-flow-node .round{width:68px;height:68px;border-width:4px;background:var(--surface);font-size:27px}
+#plant .shine-flow-node.inverter .round{width:88px;height:88px;border-width:4px;background:radial-gradient(circle,#fff 0%,#e8f4ff 70%,#d5eaff 100%);box-shadow:0 0 0 3px #65aef033,0 2px 9px #4b8bc52b}
+#plant .shine-flow-node.load .round{width:68px;height:68px}
+#plant .shine-flow-node b{font-size:11px;overflow-wrap:anywhere}
+#plant .shine-flow-node small{font-size:10px}
+#plant .shine-flow-arrow{color:#54d9a5;font-size:12px;letter-spacing:-2px;white-space:nowrap;text-align:center;overflow:hidden}
+#plant .shine-grid{padding:8px 0 9px;font-size:13px}
+#plant .shine-grid strong{font-size:12px}
+#plant .shine-unavailable{border-top:1px solid var(--line);padding-top:9px;margin-top:3px;font-size:10px;text-align:center}
+#plant .shine-generation{padding:15px 16px}
+#plant .shine-generation h3{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+#plant .shine-gen-row{padding:10px 0;font-size:13px}
+#plant .shine-analytics{margin-top:10px}
+#plant .shine-analytics-tabs{display:grid;grid-template-columns:1fr .55fr 1.35fr;align-items:stretch}
+#plant .shine-analytics-tabs button{min-width:0;padding:12px 5px;font-size:12px;line-height:1.3}
+#plant .shine-range-tabs button{padding:11px 8px}
+#plant .shine-datebar{min-height:48px}
+#plant .shine-graph{min-height:250px}
+@media(max-width:380px){
+ #plant .shine-flow-main{grid-template-columns:minmax(0,1fr) 27px minmax(0,1.12fr) 27px minmax(0,1fr);gap:1px}
+ #plant .shine-flow-node .round{width:58px;height:58px}
+ #plant .shine-flow-node.inverter .round{width:76px;height:76px}
+ #plant .shine-flow-node.load .round{width:58px;height:58px}
+ #plant .shine-flow-arrow{font-size:10px;letter-spacing:-2.5px}
+ #plant .shine-flow-node b{font-size:10px}
+ #plant .shine-flow-node small{font-size:9px}
+ #plant .shine-analytics-tabs button{font-size:11px;padding:10px 3px}
+}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
@@ -500,7 +540,7 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 <div class="shine-plant-head"><span>‹ <span data-t="plantList">Plant list</span></span><strong>Home Solar⌄</strong><button id="newPlant" type="button" aria-label="Add plant">＋</button></div>
 <div class="shine-hero"><div class="shine-roof"></div><div class="shine-weather">☀ <span id="plantWeather">Mandalay · — °C</span></div><div class="shine-today"><small data-t="todayKwh">Today (kWh)</small><strong>—</strong></div><div class="shine-totals"><span>▣ <span data-t="generationMonth">Generation This Month (kWh)</span><b>—</b></span><span>▥ <span data-t="totalGeneration">Total Power Generation (kWh)</span><b>—</b></span></div></div>
 <div class="shine-section-title"><span data-t="pvLoadsSupport">PV charging + Loads Supporting</span><span class="shine-device-pill">KHM8F3S161 ▾</span></div>
-<div class="card shine-flow-card"><div class="shine-pv"><strong>— W</strong><span data-t="photovoltaicPower">Photovoltaic power</span><div style="font-size:29px;margin-top:5px">▦</div></div><div class="shine-down">▼<br>▼<br>▼</div><div class="shine-flow-main"><div class="shine-flow-node battery"><div class="round">▤</div><b data-t="batteryPercentDash">Battery percentage: —</b><small data-t="chargingDischargingDash">Charging / Discharging: — W</small></div><div class="shine-flow-node inverter"><div class="round">▣</div><b>Growatt Inverter</b><small>SPF 6000 ES PLUS</small></div><div class="shine-flow-node load"><div class="round">⌂</div><b data-t="loadPowerDash">Load power: — W</b><small>— VA</small></div></div><div class="shine-grid">♜<strong data-t="gridImportDash">Import from Grid: — W</strong></div><div class="shine-unavailable" data-t="plantLiveNotice">Live readings are not connected yet.</div></div>
+<div class="card shine-flow-card"><div class="shine-pv"><strong>— W</strong><span data-t="photovoltaicPower">Photovoltaic power</span><div style="font-size:29px;margin-top:5px">▦</div></div><div class="shine-down">▼<br>▼<br>▼</div><div class="shine-flow-main"><div class="shine-flow-node battery"><div class="round">▤</div><b data-t="batteryPercentDash">Battery percentage: —</b><small data-t="chargingDischargingDash">Charging / Discharging: — W</small></div><div class="shine-flow-arrow" aria-hidden="true">▶ ▶ ▶</div><div class="shine-flow-node inverter"><div class="round">▣</div><b>Growatt Inverter</b><small>SPF 6000 ES PLUS</small></div><div class="shine-flow-arrow" aria-hidden="true">▶ ▶ ▶</div><div class="shine-flow-node load"><div class="round">⌂</div><b data-t="loadPowerDash">Load power: — W</b><small>— VA</small></div></div><div class="shine-grid">♜<strong data-t="gridImportDash">Import from Grid: — W</strong></div><div class="shine-unavailable" data-t="plantLiveNotice">Live readings are not connected yet.</div></div>
 <div class="card shine-generation"><h3><span data-t="generationOverview">Generation overview</span><span style="float:right" data-t="todayTotalKwh">Today / Total (kWh)</span></h3>
 <div class="shine-gen-row"><span data-t="solarProduction">Solar production</span><b>— / —</b></div><div class="shine-gen-row"><span data-t="storageProduction">Storage production</span><b>— / —</b></div><div class="shine-gen-row"><span data-t="importGrid">Import from grid</span><b>— / —</b></div><div class="shine-gen-row"><span data-t="loadConsumption">Load Consumption</span><b>— / —</b></div><div class="shine-gen-row"><span data-t="totalCharge">Total charge</span><b>— / —</b></div></div>
 <div class="shine-analytics"><div class="shine-analytics-tabs" id="plantMetricTabs"><button class="active" data-metric="power" data-t="powerEnergy">Power | Energy</button><button data-metric="soc">SOC</button><button data-metric="charge" data-t="chargeDischarge">Charge and discharge</button></div>
