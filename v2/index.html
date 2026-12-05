@@ -292,7 +292,68 @@ body:has(#dashboard.on) .top{display:none}
  #dashboard .shine-total-item small{font-size:10px}
  #dashboard .shine-total-item b{font-size:15px}
 }
-\n/* Step 1 correction: use clear, consistent line icons for Month and Total */\n#dashboard .shine-total-icon svg{display:block;width:20px;height:20px;flex:none}\n@media(max-width:360px){#dashboard .shine-total-icon svg{width:18px;height:18px}}\n\n/* Step 2: refine Current Power band proportions and icon alignment */\n#dashboard .shine-current-band{min-height:62px;padding:13px 12px 12px;display:flex;align-items:center;justify-content:center;gap:9px}\n#dashboard .shine-current-band:before{height:34px;opacity:.38}\n#dashboard .shine-current-band span{display:inline-flex;align-items:center;justify-content:center;margin:0;flex:none}\n#dashboard .shine-current-band span svg{display:block;width:20px;height:20px}\n#dashboard .shine-current-band strong{font-size:16px;line-height:1.35;font-weight:500}\n@media(max-width:360px){#dashboard .shine-current-band{min-height:58px;padding:11px 8px;gap:7px}#dashboard .shine-current-band span svg{width:18px;height:18px}#dashboard .shine-current-band strong{font-size:14px}}\n\n/* Step 2 final refinement: compact ShinePhone-style Current Power line */\n#dashboard .shine-current-band{min-height:50px;padding:9px 10px;gap:4px}\n#dashboard .shine-current-band span{line-height:1;display:inline-flex;align-items:center}\n#dashboard .shine-current-band span svg{width:8px;height:8px;stroke-width:1.4}\n#dashboard .shine-current-band strong{font-size:14px;line-height:1.2;font-weight:500}\n@media(max-width:360px){#dashboard .shine-current-band{min-height:48px;padding:8px 8px;gap:3px}#dashboard .shine-current-band span svg{width:7px;height:7px}#dashboard .shine-current-band strong{font-size:13px}}\n</style></head>
+\n/* Step 1 correction: use clear, consistent line icons for Month and Total */
+#dashboard .shine-total-icon svg{display:block;width:20px;height:20px;flex:none}
+@media(max-width:360px){#dashboard .shine-total-icon svg{width:18px;height:18px}}
+
+/* Step 2: refine Current Power band proportions and icon alignment */
+#dashboard .shine-current-band{min-height:62px;padding:13px 12px 12px;display:flex;align-items:center;justify-content:center;gap:9px}
+#dashboard .shine-current-band:before{height:34px;opacity:.38}
+#dashboard .shine-current-band span{display:inline-flex;align-items:center;justify-content:center;margin:0;flex:none}
+#dashboard .shine-current-band span svg{display:block;width:20px;height:20px}
+#dashboard .shine-current-band strong{font-size:16px;line-height:1.35;font-weight:500}
+@media(max-width:360px){#dashboard .shine-current-band{min-height:58px;padding:11px 8px;gap:7px}#dashboard .shine-current-band span svg{width:18px;height:18px}#dashboard .shine-current-band strong{font-size:14px}}
+
+/* Step 2 final refinement: compact ShinePhone-style Current Power line */
+#dashboard .shine-current-band{min-height:50px;padding:9px 10px;gap:4px}
+#dashboard .shine-current-band span{line-height:1;display:inline-flex;align-items:center}
+#dashboard .shine-current-band span svg{width:8px;height:8px;stroke-width:1.4}
+#dashboard .shine-current-band strong{font-size:14px;line-height:1.2;font-weight:500}
+@media(max-width:360px){#dashboard .shine-current-band{min-height:48px;padding:8px 8px;gap:3px}#dashboard .shine-current-band span svg{width:7px;height:7px}#dashboard .shine-current-band strong{font-size:13px}}
+
+/* Current Power: keep the tiny icon, label and unit on one line */
+#dashboard .shine-current-band{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:46px;
+  padding:7px 8px;
+  white-space:nowrap;
+}
+#dashboard .shine-current-band span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 6px;
+  width:6px;
+  height:10px;
+  margin:0;
+  line-height:1;
+}
+#dashboard .shine-current-band span svg{
+  display:block;
+  width:6px;
+  height:6px;
+  stroke-width:1.3;
+}
+#dashboard .shine-current-band strong{
+  display:inline-block;
+  flex:0 0 auto;
+  white-space:nowrap;
+  font-size:13px;
+  line-height:1;
+  font-weight:500;
+}
+@media(max-width:360px){
+  #dashboard .shine-current-band{min-height:44px;padding:6px;gap:2px}
+  #dashboard .shine-current-band span{flex-basis:5px;width:5px}
+  #dashboard .shine-current-band span svg{width:5px;height:5px}
+  #dashboard .shine-current-band strong{font-size:12px}
+}
+</style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
 <main>
