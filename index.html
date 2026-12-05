@@ -671,12 +671,97 @@ h1 { color:#f1f7ff; letter-spacing:.2px; }
       <span class="badge" style="font-size:.75rem;color:var(--muted);">နောက်ပိုင်းထည့်သွင်းမည် — Inverter ဒေတာလိုအပ်သည်</span>
     </div>
   </section>
-<!-- BOTTOM NAV -->  <nav class="bottom-nav">  
-  <button class="nav-btn active" id="nav-live" data-tab="live" type="button"><span>📡</span><span>Live</span></button>  
-  <button class="nav-btn" id="nav-smart" data-tab="smart" type="button"><span>✨</span><span>စမတ်စွမ်းအင်</span></button>
-  <button class="nav-btn" id="nav-backup" data-tab="backup" type="button"><span>🔋</span><span>ခံနိုင်ရည်</span></button>  
-  <button class="nav-btn" id="nav-weather" data-tab="weather" type="button"><span>🌦️</span><span>ရာသီဥတု</span></button>  
-  <button class="nav-btn" id="nav-setup" data-tab="setup" type="button"><span>🛠️</span><span>စနစ်တွက်ရန်</span></button>  
+<!-- SHINEPHONE-STYLE CORE SECTIONS -->
+<section id="tab-plants" class="hidden">
+  <div class="card">
+    <div class="card-title">🏡 My Plants</div>
+    <div class="hero-box" style="padding:16px;margin-top:10px;">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+        <div><strong style="font-size:1.05rem;">My Solar Plant</strong><div class="live-plant-meta">Residential · Solar + Battery</div></div>
+        <span class="live-state"><span class="live-state-dot"></span>Not connected</span>
+      </div>
+      <div class="kpi-grid" style="margin-top:12px;">
+        <div class="kpi"><div class="kpi-val">4.72 kWp</div><div class="kpi-lbl">PV capacity</div></div>
+        <div class="kpi"><div class="kpi-val">6 kW</div><div class="kpi-lbl">Inverter rating</div></div>
+        <div class="kpi"><div class="kpi-val">15.36 kWh</div><div class="kpi-lbl">Battery nominal</div></div>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:12px;">Plant information is configured from the equipment details supplied. Live generation, yield and revenue will appear after the Growatt data logger is linked and verified.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Plant equipment</div>
+    <div class="grid-2">
+      <div class="kpi"><div class="kpi-val">8 × 590 W</div><div class="kpi-lbl">Solar panels</div></div>
+      <div class="kpi"><div class="kpi-val">51.2 V · 300 Ah</div><div class="kpi-lbl">Felicity LiFePO₄ battery</div></div>
+    </div>
+    <button class="btn-sm" type="button" onclick="switchTab('devices')">View device list</button>
+  </div>
+</section>
+
+<section id="tab-devices" class="hidden">
+  <div class="card">
+    <div class="card-title">🔌 Device list</div>
+    <div class="notice">Device status is shown as not connected until verified telemetry is received. No demo values are presented as live readings.</div>
+    <div class="card" style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Growatt SPF 6000 ES PLUS</strong><span class="live-state">Not connected</span></div>
+      <div class="live-plant-meta">Inverter · 6 kW · Wi-Fi / GPRS monitoring supported</div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="kpi"><div class="kpi-val">— W</div><div class="kpi-lbl">PV input</div></div>
+        <div class="kpi"><div class="kpi-val">— W</div><div class="kpi-lbl">AC output</div></div>
+        <div class="kpi"><div class="kpi-val">— V</div><div class="kpi-lbl">Battery voltage</div></div>
+        <div class="kpi"><div class="kpi-val">— °C</div><div class="kpi-lbl">Temperature</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>Felicity LiFePO₄</strong><span class="live-state">BMS not connected</span></div>
+      <div class="live-plant-meta">Battery · 51.2 V · 300 Ah · 15.36 kWh nominal</div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="kpi"><div class="kpi-val">— %</div><div class="kpi-lbl">State of charge</div></div>
+        <div class="kpi"><div class="kpi-val">—</div><div class="kpi-lbl">State of health</div></div>
+        <div class="kpi"><div class="kpi-val">— V</div><div class="kpi-lbl">Pack voltage</div></div>
+        <div class="kpi"><div class="kpi-val">— A</div><div class="kpi-lbl">Pack current</div></div>
+      </div>
+    </div>
+    <button class="btn-sm" type="button" onclick="switchTab('setup')">Configure connection</button>
+  </div>
+</section>
+
+<section id="tab-reports" class="hidden">
+  <div class="card">
+    <div class="card-title">📊 Reports & history</div>
+    <div class="notice">Verified daily, monthly and yearly production reports require Growatt cloud data. Until then, this page only shows readings you manually save in this browser.</div>
+    <div id="reportsHistorySummary" class="kpi-grid" style="margin-top:12px;"></div>
+    <div id="reportsHistoryList" style="margin-top:12px;"></div>
+    <button class="btn-sm" type="button" onclick="switchTab('live')">Open manual telemetry</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Plant events & alarms</div>
+    <div class="notice">No alarm feed is connected yet. Inverter faults and warnings will be listed here after the Growatt data connection is verified.</div>
+  </div>
+</section>
+
+<section id="tab-more" class="hidden">
+  <div class="card">
+    <div class="card-title">👤 Settings & tools</div>
+    <div class="notice">Solar Monitor uses an independent interface. Growatt account credentials should only be entered through an approved secure sign-in flow, never shared in chat.</div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn-sm" type="button" onclick="toggleLanguage()">Change language</button>
+      <button class="btn-sm" type="button" onclick="openInstallModal()">Install app</button>
+      <button class="btn-sm" type="button" onclick="switchTab('smart')">Smart Energy</button>
+      <button class="btn-sm" type="button" onclick="switchTab('backup')">Battery backup</button>
+      <button class="btn-sm" type="button" onclick="switchTab('weather')">Weather forecast</button>
+      <button class="btn-sm" type="button" onclick="switchTab('setup')">System planner & connection</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-btn active" id="nav-live" data-tab="live" type="button"><span>⌂</span><span>Overview</span></button>
+  <button class="nav-btn" id="nav-plants" data-tab="plants" type="button"><span>☀️</span><span>Plants</span></button>
+  <button class="nav-btn" id="nav-devices" data-tab="devices" type="button"><span>▣</span><span>Devices</span></button>
+  <button class="nav-btn" id="nav-reports" data-tab="reports" type="button"><span>▥</span><span>Reports</span></button>
+  <button class="nav-btn" id="nav-more" data-tab="more" type="button"><span>☰</span><span>More</span></button>
 </nav>  <script>  
 const defaultAppliances = [  
   { id: 'led-5w', name: 'LED မီးလုံး 5W', watts: 5, qty: 0, category: 'essential' },
@@ -765,7 +850,7 @@ let telemetryHistory = [];
 let weatherMode = '7d';  
   
 function switchTab(tab) {
-  const availableTabs = ['backup', 'setup', 'weather', 'live', 'smart'];
+  const availableTabs = ['backup', 'setup', 'weather', 'live', 'smart', 'plants', 'devices', 'reports', 'more'];
   if (!availableTabs.includes(tab)) return;
   availableTabs.forEach(t => {
     const panel = document.getElementById('tab-' + t);
@@ -779,6 +864,7 @@ function switchTab(tab) {
   if (tab === 'setup') calcSetup();
   if (tab === 'weather') renderForecast();
   if (tab === 'live') renderLive();
+  if (tab === 'reports') renderShineReports();
 }
 
 // Delegate taps from the fixed bottom bar so navigation remains reliable on mobile.
@@ -1560,6 +1646,29 @@ function saveInverterConnection() {
   renderInverterConnection();
 }
 
+function renderShineReports() {
+  const summary = document.getElementById('reportsHistorySummary');
+  const list = document.getElementById('reportsHistoryList');
+  if (!summary || !list) return;
+  const items = Array.isArray(telemetryHistory) ? telemetryHistory.slice(-10).reverse() : [];
+  const manualCount = telemetryHistory.length;
+  const last = items[0];
+  summary.innerHTML = `
+    <div class="kpi"><div class="kpi-val">${manualCount}</div><div class="kpi-lbl">Saved manual readings</div></div>
+    <div class="kpi"><div class="kpi-val">${last ? new Date(last.timestamp).toLocaleDateString() : '—'}</div><div class="kpi-lbl">Last saved reading</div></div>`;
+  if (!items.length) {
+    list.innerHTML = '<div class="notice">No saved readings yet. Live reports will become available after a verified data connection.</div>';
+    return;
+  }
+  list.innerHTML = '<div class="live-section-label">Recent manual readings · newest first</div>' + items.map(item => {
+    const stamp = new Date(item.timestamp).toLocaleString();
+    const solar = Number.isFinite(item.solarW) ? Math.round(item.solarW) + ' W' : '—';
+    const load = Number.isFinite(item.loadW) ? Math.round(item.loadW) + ' W' : '—';
+    const soc = Number.isFinite(item.soc) ? Math.round(item.soc) + '%' : '—';
+    return `<div class="kpi" style="padding:10px;margin:7px 0;"><strong>${stamp}</strong><div class="live-plant-meta">Solar: ${solar} · Load: ${load} · Battery SOC: ${soc}</div></div>`;
+  }).join('');
+}
+
 function renderTelemetryHistory() {
   const summary = document.getElementById('telemetryHistorySummary');
   const list = document.getElementById('telemetryHistoryList');
@@ -1857,6 +1966,44 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 /* Burmese / English language switch */
 const languageTranslations = [
+  ['Overview', 'Overview'],
+  ['Plants', 'Plants'],
+  ['Devices', 'Devices'],
+  ['Reports', 'Reports'],
+  ['More', 'More'],
+  ['My Plants', 'My Plants'],
+  ['Residential · Solar + Battery', 'Residential · Solar + Battery'],
+  ['Not connected', 'Not connected'],
+  ['PV capacity', 'PV capacity'],
+  ['Inverter rating', 'Inverter rating'],
+  ['Battery nominal', 'Battery nominal'],
+  ['Plant equipment', 'Plant equipment'],
+  ['Solar panels', 'Solar panels'],
+  ['Felicity LiFePO₄ battery', 'Felicity LiFePO₄ battery'],
+  ['View device list', 'View device list'],
+  ['Device list', 'Device list'],
+  ['Inverter · 6 kW · Wi-Fi / GPRS monitoring supported', 'Inverter · 6 kW · Wi-Fi / GPRS monitoring supported'],
+  ['PV input', 'PV input'],
+  ['AC output', 'AC output'],
+  ['Battery voltage', 'Battery voltage'],
+  ['Temperature', 'Temperature'],
+  ['Battery · 51.2 V · 300 Ah · 15.36 kWh nominal', 'Battery · 51.2 V · 300 Ah · 15.36 kWh nominal'],
+  ['BMS not connected', 'BMS not connected'],
+  ['State of charge', 'State of charge'],
+  ['State of health', 'State of health'],
+  ['Pack voltage', 'Pack voltage'],
+  ['Pack current', 'Pack current'],
+  ['Configure connection', 'Configure connection'],
+  ['Reports & history', 'Reports & history'],
+  ['Plant events & alarms', 'Plant events & alarms'],
+  ['Settings & tools', 'Settings & tools'],
+  ['Change language', 'Change language'],
+  ['Install app', 'Install app'],
+  ['Smart Energy', 'Smart Energy'],
+  ['Battery backup', 'Battery backup'],
+  ['Weather forecast', 'Weather forecast'],
+  ['System planner & connection', 'System planner & connection'],
+
   ['လက်ရှိ ဘက်ထရီ ခံနိုင်ချိန် (Reserve 20% ထိ)', 'Battery runtime (down to 20% reserve)'],
   ['ဆိုလာဝင်အား', 'Solar input'],
   ['လက်ရှိ သုံးဝပ်', 'Current load'],
