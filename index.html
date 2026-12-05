@@ -457,6 +457,18 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .shine-three-metrics .shine-metric:first-child small{margin-top:22px}
 @media(max-width:380px){#dashboard .shine-three-metrics .shine-metric .metric-icon{width:41px;height:41px;min-width:41px;min-height:41px;flex-basis:41px}#dashboard .shine-three-metrics .shine-metric .metric-icon svg{width:20px;height:20px}}
 
+
+/* Animated ShinePhone-inspired solar generation symbol */
+#dashboard .shine-daily-orb{position:relative;overflow:hidden}
+#dashboard .daily-generation-animated{width:34px;height:34px;display:grid;place-items:center;margin:0 auto 3px;color:#fff;filter:drop-shadow(0 1px 2px #006b43aa)}
+#dashboard .daily-generation-animated svg{width:100%;height:100%;overflow:visible}
+#dashboard .daily-generation-animated .generation-sun-rays{transform-origin:24px 14px;animation:generation-ray-turn 18s linear infinite}
+#dashboard .daily-generation-animated .generation-sun-core{transform-origin:24px 14px;animation:generation-sun-pulse 2.4s ease-in-out infinite}
+#dashboard .daily-generation-animated .generation-energy{transform-origin:24px 25px;animation:generation-energy-flow 1.7s ease-in-out infinite}
+@keyframes generation-ray-turn{to{transform:rotate(360deg)}}
+@keyframes generation-sun-pulse{0%,100%{opacity:.78;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes generation-energy-flow{0%,100%{opacity:.35;transform:translateY(-2px) scale(.88)}50%{opacity:1;transform:translateY(2px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#dashboard .daily-generation-animated *{animation:none!important}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
@@ -464,7 +476,7 @@ body:has(#dashboard.on) .top{display:none}
 <section id="dashboard" class="screen on">
 <div class="shine-dashboard-head"><h2 data-t="navDashboard">Dashboard</h2><div class="head-actions"><button id="dashboardHelp" aria-label="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 3m0 3h.01"/></svg></button><button id="dashboardAdd" aria-label="Add plant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 <div class="shine-daily-wrap">
-<div class="shine-daily-orb"><small data-t="dailyPowerGeneration">Daily Power Generation</small><strong>—</strong><em>kWh</em></div>
+<div class="shine-daily-orb"><span class="daily-generation-animated" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><g class="generation-sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M24 2v4M24 22v4M7 13l3 2M38 33l3 2M4 24h4M40 24h4M7 35l3-2M38 15l3-2M10 6l3 3M35 39l3 3M38 6l-3 3M13 39l-3 3"/></g><circle class="generation-sun-core" cx="24" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 31h30l-3 10H12L9 31Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 31l-1 10m8-10v10m8-10 1 10m-17-5h20" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".85"/><path class="generation-energy" d="m25 20-5 7h4l-1 4 6-8h-4l1-3Z" fill="currentColor" stroke="none"/></svg></span><small data-t="dailyPowerGeneration">Daily Power Generation</small><strong>—</strong><em>kWh</em></div>
 <div class="shine-total-list">
 <div class="shine-total-item"><span class="shine-total-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg></span><div><small data-t="monthLabel">Month</small><b>— kWh</b></div></div>
 <div class="shine-total-item"><span class="shine-total-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></svg></span><div><small data-t="total">Total</small><b>— kWh</b></div></div>
