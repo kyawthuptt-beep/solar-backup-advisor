@@ -472,6 +472,32 @@ body:has(#dashboard.on) .top{display:none}
 @keyframes daily-orb-rim-spin{to{transform:rotate(360deg)}}
 @keyframes generation-twinkle{0%,100%{opacity:0;transform:scale(.45)}42%,62%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#dashboard .shine-daily-orb:after,#dashboard .daily-generation-animated *{animation:none!important}}
+
+/* Daily generation summary spacing: match ShinePhone separation between orb and Month/Total */
+#dashboard .shine-daily-wrap{
+  grid-template-columns:minmax(0,1fr) minmax(0,.94fr)!important;
+  column-gap:22px!important;
+  align-items:center!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+}
+#dashboard .shine-total-list{
+  padding-left:5px;
+  gap:22px!important;
+}
+#dashboard .shine-total-item{
+  grid-template-columns:39px minmax(0,1fr)!important;
+  column-gap:9px!important;
+}
+@media(max-width:380px){
+  #dashboard .shine-daily-wrap{
+    column-gap:15px!important;
+    padding-left:12px!important;
+    padding-right:12px!important;
+  }
+  #dashboard .shine-total-list{padding-left:3px;gap:19px!important}
+  #dashboard .shine-total-item{grid-template-columns:34px minmax(0,1fr)!important;column-gap:7px!important}
+}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
