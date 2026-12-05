@@ -498,6 +498,64 @@ body:has(#dashboard.on) .top{display:none}
   #dashboard .shine-total-list{padding-left:3px;gap:19px!important}
   #dashboard .shine-total-item{grid-template-columns:34px minmax(0,1fr)!important;column-gap:7px!important}
 }
+
+/* Final fix: lock Current Power icon and label into two side-by-side grid cells */
+#dashboard .shine-current-band{
+  display:grid !important;
+  grid-template-columns:19px max-content !important;
+  grid-auto-flow:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  justify-items:center !important;
+  column-gap:7px !important;
+  white-space:nowrap !important;
+  text-align:left !important;
+}
+#dashboard .shine-current-band>span{
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  display:grid !important;
+  place-items:center !important;
+  grid-column:1 !important;
+  grid-row:1 !important;
+  width:19px !important;
+  height:19px !important;
+  min-width:19px !important;
+  flex:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  border-radius:50% !important;
+  background:#22a866 !important;
+  color:#fff !important;
+  line-height:1 !important;
+}
+#dashboard .shine-current-band>span>svg{
+  display:block !important;
+  width:13px !important;
+  height:13px !important;
+  max-width:none !important;
+  stroke:#fff !important;
+  stroke-width:2.2 !important;
+}
+#dashboard .shine-current-band>strong{
+  position:static !important;
+  display:block !important;
+  grid-column:2 !important;
+  grid-row:1 !important;
+  margin:0 !important;
+  padding:0 !important;
+  line-height:19px !important;
+  font-size:14px !important;
+  white-space:nowrap !important;
+  text-align:left !important;
+}
+@media(max-width:360px){
+  #dashboard .shine-current-band{grid-template-columns:17px max-content !important;column-gap:6px !important}
+  #dashboard .shine-current-band>span{width:17px !important;height:17px !important;min-width:17px !important}
+  #dashboard .shine-current-band>span>svg{width:12px !important;height:12px !important}
+  #dashboard .shine-current-band>strong{font-size:13px !important;line-height:17px !important}
+}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
