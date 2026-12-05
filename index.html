@@ -672,11 +672,11 @@ h1 { color:#f1f7ff; letter-spacing:.2px; }
     </div>
   </section>
 <!-- BOTTOM NAV -->  <nav class="bottom-nav">  
-  <button class="nav-btn active" id="nav-live" onclick="switchTab('live')"><span>📡</span><span>Live</span></button>  
-  <button class="nav-btn" id="nav-smart" onclick="switchTab('smart')"><span>✨</span><span>စမတ်စွမ်းအင်</span></button>
-  <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')"><span>🔋</span><span>ခံနိုင်ရည်</span></button>  
-  <button class="nav-btn" id="nav-weather" onclick="switchTab('weather')"><span>🌦️</span><span>ရာသီဥတု</span></button>  
-  <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')"><span>🛠️</span><span>စနစ်တွက်ရန်</span></button>  
+  <button class="nav-btn active" id="nav-live" data-tab="live" type="button"><span>📡</span><span>Live</span></button>  
+  <button class="nav-btn" id="nav-smart" data-tab="smart" type="button"><span>✨</span><span>စမတ်စွမ်းအင်</span></button>
+  <button class="nav-btn" id="nav-backup" data-tab="backup" type="button"><span>🔋</span><span>ခံနိုင်ရည်</span></button>  
+  <button class="nav-btn" id="nav-weather" data-tab="weather" type="button"><span>🌦️</span><span>ရာသီဥတု</span></button>  
+  <button class="nav-btn" id="nav-setup" data-tab="setup" type="button"><span>🛠️</span><span>စနစ်တွက်ရန်</span></button>  
 </nav>  <script>  
 const defaultAppliances = [  
   { id: 'led-5w', name: 'LED မီးလုံး 5W', watts: 5, qty: 0, category: 'essential' },
@@ -764,15 +764,30 @@ let manualTelemetry = false;
 let telemetryHistory = [];
 let weatherMode = '7d';  
   
-function switchTab(tab) {  
-  ['backup', 'setup', 'weather', 'live', 'smart'].forEach(t => {  
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);  
-    document.getElementById('nav-' + t).classList.toggle('active', t === tab);  
-  });  
-  if (tab === 'setup') calcSetup();  
-  if (tab === 'weather') renderForecast();  
-  if (tab === 'live') renderLive();  
-}  
+function switchTab(tab) {
+  const availableTabs = ['backup', 'setup', 'weather', 'live', 'smart'];
+  if (!availableTabs.includes(tab)) return;
+  availableTabs.forEach(t => {
+    const panel = document.getElementById('tab-' + t);
+    const button = document.getElementById('nav-' + t);
+    if (panel) panel.classList.toggle('hidden', t !== tab);
+    if (button) {
+      button.classList.toggle('active', t === tab);
+      button.setAttribute('aria-current', t === tab ? 'page' : 'false');
+    }
+  });
+  if (tab === 'setup') calcSetup();
+  if (tab === 'weather') renderForecast();
+  if (tab === 'live') renderLive();
+}
+
+// Delegate taps from the fixed bottom bar so navigation remains reliable on mobile.
+document.addEventListener('click', event => {
+  const button = event.target.closest('.bottom-nav [data-tab]');
+  if (!button) return;
+  event.preventDefault();
+  switchTab(button.dataset.tab);
+});  
   
 function applyPreset(v, ah, type) {  
   document.getElementById('batV').value = v;  
