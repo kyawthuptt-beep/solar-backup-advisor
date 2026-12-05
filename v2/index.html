@@ -353,6 +353,59 @@ body:has(#dashboard.on) .top{display:none}
   #dashboard .shine-current-band span svg{width:9px;height:9px}
   #dashboard .shine-current-band strong{font-size:12px}
 }
+
+/* Current Power alignment and readable icon size */
+#dashboard .shine-current-band{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:6px !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  min-height:48px !important;
+  padding:8px 8px !important;
+}
+#dashboard .shine-current-band > span{
+  position:static !important;
+  display:inline-flex !important;
+  flex:0 0 17px !important;
+  width:17px !important;
+  height:17px !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+  padding:0 !important;
+  vertical-align:middle !important;
+  line-height:1 !important;
+}
+#dashboard .shine-current-band > span > svg{
+  display:block !important;
+  width:17px !important;
+  height:17px !important;
+  max-width:none !important;
+  flex:none !important;
+}
+#dashboard .shine-current-band > strong{
+  position:static !important;
+  display:inline-block !important;
+  flex:0 0 auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  white-space:nowrap !important;
+  vertical-align:middle !important;
+  font-size:14px !important;
+  line-height:17px !important;
+  font-weight:500 !important;
+}
+@media(max-width:360px){
+  #dashboard .shine-current-band{gap:5px !important}
+  #dashboard .shine-current-band > span,
+  #dashboard .shine-current-band > span > svg{width:16px !important;height:16px !important}
+  #dashboard .shine-current-band > span{flex-basis:16px !important}
+  #dashboard .shine-current-band > strong{font-size:13px !important;line-height:16px !important}
+}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
