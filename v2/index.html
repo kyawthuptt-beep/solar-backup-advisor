@@ -153,7 +153,7 @@ body:has(#dashboard.on) .top{display:none}
 @media(max-width:360px){.shine-analytics-tabs button{font-size:11px}.shine-datebar{gap:9px}.shine-graph{height:230px}}
 </style></head>
 <body>
-<header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="language">မြန်မာ</button><button id="theme" aria-label="Theme">☾</button></div></header>
+<header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
 <main>
 <section id="dashboard" class="screen on">
 <div class="shine-dashboard-head"><h2 data-t="navDashboard">Dashboard</h2><div class="head-actions"><button id="dashboardHelp" aria-label="Help">◉</button><button id="dashboardAdd" aria-label="Add plant">＋</button></div></div>
@@ -241,26 +241,39 @@ my:{todayKwh:"ယနေ့ (kWh)",generationMonth:"ယခုလ ထုတ်လ�
 let lang=localStorage.getItem("solar-v2-lang")||"en",theme=localStorage.getItem("solar-v2-theme")||"dark";
 function language(){
   document.querySelectorAll("[data-t]").forEach(e=>{
-    const v=T[lang]?.[e.dataset.t];
-    if(v===undefined||v===null)return;
-    const textNodes=Array.from(e.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE);
-    if(textNodes.length){
-      textNodes[0].nodeValue=v;
-      textNodes.slice(1).forEach(n=>n.nodeValue="");
-    }else{
-      e.appendChild(document.createTextNode(v));
+    const key=e.dataset.t;
+    const value=T[lang]&&T[lang][key];
+    if(value===undefined||value===null)return;
+    let label=Array.from(e.children).find(child=>child.hasAttribute("data-i18n-label"));
+    if(!label){
+      const directText=Array.from(e.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE);
+      const initial=directText.map(n=>n.nodeValue).join("").trim() || (T.en&&T.en[key]) || "";
+      label=document.createElement("span");
+      label.setAttribute("data-i18n-label","");
+      directText.forEach(n=>n.remove());
+      e.insertBefore(label,e.firstChild);
+      if(initial)label.textContent=initial;
     }
+    label.textContent=value;
   });
   document.querySelectorAll("[data-placeholder]").forEach(e=>{
-    const v=T[lang]?.[e.dataset.placeholder];
-    if(v!==undefined)e.placeholder=v;
+    const value=T[lang]&&T[lang][e.dataset.placeholder];
+    if(value!==undefined)e.placeholder=value;
   });
   const langButton=lang==="en"?"မြန်မာ":"English";
-  document.getElementById("language").textContent=langButton;
-  document.getElementById("language2").textContent=langButton;
+  const languageButton=document.getElementById("language2");
+  if(languageButton)languageButton.textContent=langButton;
   document.documentElement.lang=lang;
   document.documentElement.dir="ltr";
-}function toggleLang(){lang=lang==="en"?"my":"en";localStorage.setItem("solar-v2-lang",lang);language();updateHistoryPeriod(document.querySelector("[data-hist].sel")?.dataset.hist||"day");loadWeather()}
+}
+function toggleLang(){
+  lang=lang==="en"?"my":"en";
+  localStorage.setItem("solar-v2-lang",lang);
+  language();
+  const period=document.querySelector("[data-hist].sel")?.dataset.hist||"day";
+  if(typeof updateHistoryPeriod==="function")updateHistoryPeriod(period);
+  if(typeof loadWeather==="function")loadWeather();
+}
 function setTheme(){document.documentElement.dataset.theme=theme;document.getElementById("theme").textContent=theme==="light"?"☾":"☼";document.getElementById("theme2").textContent=theme==="light"?"☾":"☼"}
 function toggleTheme(){theme=theme==="light"?"dark":"light";localStorage.setItem("solar-v2-theme",theme);setTheme()}
 let current="dashboard";
@@ -271,7 +284,7 @@ document.querySelectorAll('[data-open][role="button"]').forEach(b=>b.addEventLis
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
 document.getElementById("plantList").addEventListener("click",e=>{if(e.target.closest(".plantcard"))show("plantDetail")});
 document.getElementById("copyApiRequest").onclick=async()=>{const message=lang==="en"?T.en.apiRequestText:T.my.apiRequestText;try{await navigator.clipboard.writeText(message);document.getElementById("copyApiRequest").textContent=T[lang].copiedApiRequest;setTimeout(()=>{document.getElementById("copyApiRequest").textContent=T[lang].copyApiRequest},2200)}catch(e){alert(message)}};
-document.getElementById("language").onclick=toggleLang;document.getElementById("language2").onclick=toggleLang;document.getElementById("theme").onclick=toggleTheme;document.getElementById("theme2").onclick=toggleTheme;
+document.getElementById("language2").addEventListener("click",toggleLang);document.getElementById("theme").onclick=toggleTheme;document.getElementById("theme2").onclick=toggleTheme;
 const shineMonth=document.getElementById("shineMonth");shineMonth.value=new Date().toISOString().slice(0,7);
 document.querySelectorAll("#shinePeriod button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#shinePeriod button").forEach(x=>x.classList.remove("active"));b.classList.add("active");shineMonth.style.display=b.dataset.period==="day"?"none":"block";});
 shineMonth.style.display="none";
