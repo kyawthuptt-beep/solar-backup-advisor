@@ -381,6 +381,25 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 #history .chartbox{min-height:120px;display:grid;place-content:center;text-align:center;margin-top:14px;padding:18px;line-height:1.55}
 #history .notice{margin-top:12px;line-height:1.55}
 @media(min-width:520px){#plantDetail .flow{grid-template-columns:repeat(4,minmax(0,1fr))}#plantDetail>.card:first-of-type .stats4{grid-template-columns:repeat(4,minmax(0,1fr))}#plantDetail>.card:first-of-type .stat:not(:last-child){border-right:1px solid var(--line)}#plantDetail>.card:first-of-type .stat:nth-child(odd){border-right:1px solid var(--line)}#plantDetail>.card:first-of-type .stat:nth-child(-n+2){border-bottom:0}#history .stats4{grid-template-columns:repeat(4,minmax(0,1fr))}#history .stats4 .stat:not(:last-child){border-right:1px solid var(--line)}#history .stats4 .stat:nth-child(odd){border-right:1px solid var(--line)}#history .stats4 .stat:nth-child(-n+2){border-bottom:0}}
+
+/* ShinePhone dashboard device health and plant screen refinement */
+.shine-device-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.shine-device-status>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:92px;padding:12px 7px;border:1px solid var(--line);border-radius:13px;background:var(--soft);text-align:center}
+.shine-device-status .device-symbol{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);font-size:18px}
+.shine-device-status>div b{font-size:11px;line-height:1.3}
+.shine-device-status>div small{font-size:17px;font-weight:750;font-variant-numeric:tabular-nums}
+.shine-device-status-note{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
+#plant .shine-hero{position:relative;overflow:hidden;border-radius:17px}
+#plant .shine-today strong,#plant .shine-totals b{font-variant-numeric:tabular-nums}
+#plant .shine-flow-card{overflow:hidden}
+#plant .shine-flow-node{border:1px solid var(--line);border-radius:13px;padding:12px 9px;background:var(--soft)}
+#plant .shine-generation .shine-gen-row{min-height:48px;border-bottom:1px solid var(--line);gap:12px}
+#plant .shine-generation .shine-gen-row:last-child{border-bottom:0}
+#plant .shine-unavailable{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:11px;line-height:1.5}
+#dashboard .shine-chart-controls{align-items:center;gap:9px;flex-wrap:wrap}
+#dashboard .shine-period{flex:1;min-width:190px}
+#dashboard .shine-month{min-width:0;max-width:100%;min-height:40px}
+@media(max-width:360px){.shine-device-status{gap:5px}.shine-device-status>div{padding:10px 4px;min-height:88px}.shine-device-status>div b{font-size:10px}.shine-device-status-note{font-size:10px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
@@ -405,11 +424,11 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 <div class="shine-metric"><span class="metric-icon">⌂</span><b>1</b><small data-t="powerStations">Number of power stations</small></div>
 <div class="shine-metric"><span class="metric-icon">⚠</span><b>—</b><small data-t="alarm">Alarm</small></div>
 </div>
-<div class="shine-device-status">
+<div class="shine-device-status" role="group" aria-label="Device connection status">
 <div><span class="device-symbol" style="color:#78c94d">ϟ</span><b data-t="onlineDevice">Online device</b><small>—</small></div>
 <div><span class="device-symbol" style="color:#bfc3c7">ϟ</span><b data-t="offlineDevice">Offline device</b><small>—</small></div>
 <div><span class="device-symbol" style="color:#ed8b55">ϟ</span><b data-t="malfunctioningDevice">Malfunctioning device</b><small>—</small></div>
-</div>
+</div><div class="shine-device-status-note" data-t="telemetry">No verified Growatt data connection. Live values are unavailable; dashes are intentional.</div>
 </div>
 <div class="shine-dashboard-block">
 <div class="shine-energy-tabs"><button class="active" id="energyTab" data-t="powerEnergy">Power | Energy</button><button id="comparisonTab" data-t="powerComparison">Power comparison</button></div>
