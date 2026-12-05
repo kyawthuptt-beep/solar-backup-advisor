@@ -244,6 +244,41 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 :root[data-theme=dark] .shine-total-icon{background:#183c31;border-color:#27694d}
 :root[data-theme=dark] .shine-current-band{background:linear-gradient(180deg,transparent,#1b2b34 85%,transparent)}
 
+
+/* ShinePhone live-flow refinement v2 */
+.shine-dashboard-block:has(.shine-live-flow){padding:15px 12px 12px}
+.shine-live-flow{grid-template-columns:minmax(0,1fr) minmax(112px,1.35fr) minmax(0,1fr);gap:8px;align-items:start;padding:5px 0 2px}
+.shine-flow-source,.shine-flow-grid{position:relative;min-width:0;padding:13px 3px 9px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-height:92px;justify-content:center}
+.shine-flow-source>span,.shine-flow-grid>span{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-size:23px;margin-bottom:3px;background:#e7f4ec;color:#159b65}
+.shine-flow-grid>span{background:#e7f1f9;color:#318bc9}
+.shine-flow-source b,.shine-flow-grid b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.shine-flow-source small,.shine-flow-grid small{font-size:9px;line-height:1.35;min-height:24px}
+.shine-flow-center{position:relative;padding-top:3px}
+.shine-flow-node{min-height:88px;justify-content:center;border:1px solid #65aef0;border-radius:13px;background:linear-gradient(145deg,var(--surface),var(--soft));box-shadow:0 2px 9px #318bc91a}
+.shine-flow-node>span{width:39px;height:39px;display:grid;place-items:center;margin:auto;border-radius:11px;background:#e7f1f9;color:#318bc9;font-size:23px}
+.shine-flow-node b{font-size:12px}
+.shine-flow-node small{font-size:9px;line-height:1.3}
+.shine-flow-source:after,.shine-flow-grid:before{content:"";position:absolute;top:38px;width:13px;border-top:2px solid var(--green2);opacity:.85}
+.shine-flow-source:after{right:-13px}
+.shine-flow-grid:before{left:-13px;border-color:var(--blue)}
+.shine-flow-branches{gap:6px;margin-top:8px}
+.shine-flow-branches>div{min-height:67px;justify-content:center;background:var(--surface);border-radius:10px;padding:7px 2px}
+.shine-flow-branches span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e7f4ec;color:var(--green);font-size:17px}
+.shine-flow-branches>div:last-child span{background:#fff0e3;color:#d88939}
+.shine-flow-branches b{font-size:12px;font-variant-numeric:tabular-nums}
+.shine-flow-branches small{font-size:9px;line-height:1.3}
+.shine-flow-foot{font-size:10px;line-height:1.5;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:11px}
+:root[data-theme=dark] .shine-flow-source>span,:root[data-theme=dark] .shine-flow-branches span{background:#183c31;color:#45d39a}
+:root[data-theme=dark] .shine-flow-grid>span,:root[data-theme=dark] .shine-flow-node>span{background:#1d3547;color:#65b7ed}
+:root[data-theme=dark] .shine-flow-branches>div:last-child span{background:#49331f;color:#f2a85b}
+@media(max-width:360px){
+ .shine-live-flow{grid-template-columns:minmax(0,.9fr) minmax(104px,1.2fr) minmax(0,.9fr);gap:6px}
+ .shine-flow-source,.shine-flow-grid{padding:10px 2px 8px;min-height:88px}
+ .shine-flow-source>span,.shine-flow-grid>span{width:36px;height:36px;font-size:20px}
+ .shine-flow-node{min-height:84px;padding:7px 3px}
+ .shine-flow-branches>div{min-height:64px}
+}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
