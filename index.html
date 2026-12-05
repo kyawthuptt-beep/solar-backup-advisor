@@ -530,6 +530,14 @@ h1 { color:#f1f7ff; letter-spacing:.2px; }
     </div>
 <div class="card live-flow-card">
   <div class="card-title">⚡ Energy Flow <span style="font-size:.68rem;color:#8fa7bf;font-weight:500;">LIVE VIEW</span></div>
+  <div class="current-power-line" style="display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.30);white-space:nowrap;">
+    <svg aria-hidden="true" viewBox="0 0 32 32" width="27" height="27" style="flex:0 0 27px;display:block;" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="14" fill="#f59e0b" fill-opacity=".18" stroke="#fbbf24" stroke-width="1.6"/>
+      <path d="M18.2 5.8 9.9 17h5.5l-1.6 9.2L22.2 14h-5.6l1.6-8.2Z" fill="#fbbf24" stroke="#fcd34d" stroke-width=".7" stroke-linejoin="round"/>
+    </svg>
+    <span style="font-size:.96rem;font-weight:650;color:#e8eef7;line-height:1;">Current Power</span>
+    <strong id="currentPowerKw" style="font-size:1.02rem;font-weight:800;color:#fbbf24;line-height:1;font-variant-numeric:tabular-nums;">0 kW</strong>
+  </div>
   <div class="live-flow-subtitle">ဆိုလာမှ ထုတ်လုပ်သော လျှပ်စစ်အား ဘက်ထရီနှင့် အိမ်သုံးဝန်အားသို့ မည်သို့စီးဆင်းနေသည်ကို ကြည့်ရှုနိုင်ပါသည်။</div>
   <div class="energy-map" role="img" aria-label="Solar, battery, home load and grid energy flow diagram">
     <div class="energy-node solar-node"><span class="energy-icon">☀️</span><strong>Solar Panel</strong><b id="mapSolarW">0 W</b><small>ဆိုလာထုတ်လုပ်မှု</small></div>
@@ -1732,6 +1740,8 @@ const activeW = liveState.loads.reduce((s, l) => s + (l.on ? l.watts : 0), 0);
   const mapBatteryMode = document.getElementById('mapBatteryMode');
   const mapBatteryPower = document.getElementById('mapBatteryPower');
   if (mapSolarW) mapSolarW.textContent = liveState.solarW + ' W';
+  const currentPowerKw = document.getElementById('currentPowerKw');
+  if (currentPowerKw) currentPowerKw.textContent = (Math.max(0, Number(liveState.solarW) || 0) / 1000).toFixed(2) + ' kW';
   if (mapBatterySoc) mapBatterySoc.textContent = liveState.soc + '%';
   if (mapLoadW) mapLoadW.textContent = activeW + ' W';
   if (mapBatteryPower) mapBatteryPower.textContent = flowHasBatteryPower ? 'Power ' + (liveState.batteryVoltage * Math.abs(liveState.batteryCurrent)).toFixed(0) + ' W' : 'Power -- W';
