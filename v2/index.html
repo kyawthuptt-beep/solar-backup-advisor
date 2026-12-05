@@ -279,6 +279,53 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
  .shine-flow-branches>div{min-height:64px}
 }
 
+
+/* ShinePhone energy chart and status refinement */
+.shine-dashboard-block:has(.shine-energy-tabs){padding:14px 12px 16px}
+.shine-energy-tabs{margin:0 -2px 14px}
+.shine-energy-tabs button{min-height:42px;font-size:13px;letter-spacing:.05px}
+.shine-energy-tabs button.active{color:var(--green);border-bottom-width:3px}
+.shine-chart-controls{flex-wrap:wrap;margin:0 0 8px}
+.shine-period{border-radius:9px;background:var(--soft);padding:3px;gap:2px;border:0}
+.shine-period button{border:0!important;border-radius:7px;padding:8px 13px;font-weight:600;background:transparent}
+.shine-period button.active{background:var(--green);color:#fff;box-shadow:0 2px 5px #078b5930}
+.shine-month{min-height:36px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink)}
+.shine-selected-period{margin:5px 2px 9px;font-size:11px;text-align:left}
+.shine-chart-empty{height:214px;margin:0 3px 17px 36px;border-left:0;border-bottom:1px solid var(--line);border-radius:0 0 3px 3px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,var(--line) 43px)}
+.shine-chart-empty:before{content:"";left:-36px;bottom:0;width:30px;height:100%;writing-mode:horizontal-tb;transform:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,var(--muted) 43px,transparent 44px);opacity:.35}
+.shine-chart-empty:after{content:"00:00          06:00          12:00          18:00          24:00";position:absolute;left:0;right:0;bottom:-17px;display:flex;justify-content:space-between;color:var(--muted);font-size:8px;white-space:pre}
+.shine-chart-empty .chart-placeholder{background:linear-gradient(90deg,transparent 24.8%,var(--line) 25%,transparent 25.2%,transparent 49.8%,var(--line) 50%,transparent 50.2%,transparent 74.8%,var(--line) 75%,transparent 75.2%);border-radius:4px}
+.shine-chart-empty .chart-placeholder span{max-width:235px;line-height:1.55;border:1px solid var(--line);box-shadow:0 2px 9px #00000008}
+.shine-three-metrics{gap:7px;padding:2px 0 12px}
+.shine-metric{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:11px 3px 10px}
+.shine-metric .metric-icon{width:48px;height:48px;font-size:22px;margin-bottom:7px}
+.shine-metric b{font-size:15px;margin-bottom:4px}
+.shine-metric small{font-size:10px}
+.shine-device-status{border:0;gap:6px;overflow:visible}
+.shine-device-status>div{border:1px solid var(--line)!important;border-radius:10px;background:var(--soft);padding:10px 3px}
+.shine-device-status b{font-size:10px;min-height:26px}
+.shine-device-status small{font-size:17px;font-weight:600}
+.shine-environment{gap:7px}
+.shine-environment>div{border:1px solid var(--line);border-radius:11px;background:var(--soft);padding:11px 3px}
+.shine-environment .eco-icon{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#e7f1f9}
+.shine-environment b{font-size:14px;margin:6px 0 3px}
+.shine-environment small{font-size:9px;line-height:1.4;display:block;min-height:25px}
+.shine-revenue-row>div{min-height:80px;display:flex;flex-direction:column;justify-content:center}
+.shine-revenue-row small{font-size:9px;min-height:26px;line-height:1.4}
+.shine-revenue-row strong{font-size:16px;font-weight:600}
+:root[data-theme=dark] .shine-period button.active{background:var(--green);color:#08251a}
+:root[data-theme=dark] .shine-environment .eco-icon{background:#1d3547}
+@media(max-width:380px){
+ .shine-period button{padding:8px 10px;font-size:11px}
+ .shine-chart-empty{height:194px}
+ .shine-chart-empty:after{font-size:7px;letter-spacing:-.2px}
+ .shine-three-metrics{gap:4px}
+ .shine-metric .metric-icon{width:42px;height:42px}
+ .shine-metric b{font-size:13px}
+ .shine-environment{gap:4px}
+ .shine-environment>div{padding:9px 2px}
+}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
