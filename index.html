@@ -91,10 +91,6 @@ body:has(#dashboard.on) .top{display:none}
 .shine-total-icon{width:42px;height:42px;border:1.5px solid #9dd8bd;border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:21px}
 .shine-total-item small{display:block;color:var(--muted);font-size:13px}
 .shine-total-item b{font-size:19px;font-weight:500;white-space:nowrap}
-.shine-current-band{position:relative;overflow:hidden;min-height:64px;padding:14px 10px 12px;text-align:center;color:var(--muted);background:linear-gradient(180deg,transparent,#eef3f2 85%,transparent)}
-.shine-current-band:before{content:"";position:absolute;left:0;right:0;bottom:0;height:39px;opacity:.5;background:linear-gradient(160deg,transparent 35%,#e4e9e8 36% 65%,transparent 66%)}
-.shine-current-band strong{position:relative;color:var(--ink);font-size:17px;font-weight:500}
-.shine-current-band span{position:relative;color:var(--blue);margin-right:8px}
 .shine-dashboard-block{background:var(--surface);padding:14px 10px;margin:0 -13px 9px;border-bottom:8px solid var(--bg)}
 .shine-three-metrics{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}
 .shine-metric{padding:5px 2px 11px;min-width:0}
@@ -211,8 +207,6 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .shine-total-icon{width:38px;height:38px;font-size:19px}
 #dashboard .shine-total-item small{font-size:11px;line-height:1.3}
 #dashboard .shine-total-item b{font-size:17px;line-height:1.3}
-#dashboard .shine-current-band{min-height:59px;padding:13px 9px 11px;font-size:13px}
-#dashboard .shine-current-band strong{font-size:16px}
 #dashboard .shine-dashboard-block{padding:13px 12px;margin:0 -13px 8px;border-bottom-width:7px}
 #dashboard .shine-live-title{margin-bottom:10px}
 #dashboard .shine-live-title b{font-size:13px}
@@ -295,116 +289,11 @@ body:has(#dashboard.on) .top{display:none}
 \n/* Step 1 correction: use clear, consistent line icons for Month and Total */
 #dashboard .shine-total-icon svg{display:block;width:20px;height:20px;flex:none}
 @media(max-width:360px){#dashboard .shine-total-icon svg{width:18px;height:18px}}
-
-/* Step 2: refine Current Power band proportions and icon alignment */
-#dashboard .shine-current-band{min-height:62px;padding:13px 12px 12px;display:flex;align-items:center;justify-content:center;gap:9px}
-#dashboard .shine-current-band:before{height:34px;opacity:.38}
-#dashboard .shine-current-band span{display:inline-flex;align-items:center;justify-content:center;margin:0;flex:none}
-#dashboard .shine-current-band span svg{display:block;width:20px;height:20px}
-#dashboard .shine-current-band strong{font-size:16px;line-height:1.35;font-weight:500}
-@media(max-width:360px){#dashboard .shine-current-band{min-height:58px;padding:11px 8px;gap:7px}#dashboard .shine-current-band span svg{width:18px;height:18px}#dashboard .shine-current-band strong{font-size:14px}}
-
-/* Step 2 final refinement: compact ShinePhone-style Current Power line */
-#dashboard .shine-current-band{min-height:50px;padding:9px 10px;gap:4px}
-#dashboard .shine-current-band span{line-height:1;display:inline-flex;align-items:center}
-#dashboard .shine-current-band span svg{width:8px;height:8px;stroke-width:1.4}
-#dashboard .shine-current-band strong{font-size:14px;line-height:1.2;font-weight:500}
-@media(max-width:360px){#dashboard .shine-current-band{min-height:48px;padding:8px 8px;gap:3px}#dashboard .shine-current-band span svg{width:7px;height:7px}#dashboard .shine-current-band strong{font-size:13px}}
-
-/* Current Power: keep the tiny icon, label and unit on one line */
-#dashboard .shine-current-band{
-  display:flex;
-  flex-direction:row;
-  flex-wrap:nowrap;
-  align-items:center;
-  justify-content:center;
-  gap:3px;
-  min-height:46px;
-  padding:7px 8px;
-  white-space:nowrap;
-}
-#dashboard .shine-current-band span{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 10px;
-  width:10px;
-  height:12px;
-  margin:0;
-  line-height:1;
-}
-#dashboard .shine-current-band span svg{
-  display:block;
-  width:10px;
-  height:10px;
-  stroke-width:1.4;
-}
-#dashboard .shine-current-band strong{
-  display:inline-block;
-  flex:0 0 auto;
-  white-space:nowrap;
-  font-size:13px;
-  line-height:1;
-  font-weight:500;
+@media(max-width:360px){}
+@media(max-width:360px){}
+@media(max-width:360px){
 }
 @media(max-width:360px){
-  #dashboard .shine-current-band{min-height:44px;padding:6px;gap:2px}
-  #dashboard .shine-current-band span{flex-basis:9px;width:9px}
-  #dashboard .shine-current-band span svg{width:9px;height:9px}
-  #dashboard .shine-current-band strong{font-size:12px}
-}
-
-/* Current Power alignment and readable icon size */
-#dashboard .shine-current-band{
-  display:flex !important;
-  flex-direction:row !important;
-  flex-wrap:nowrap !important;
-  align-items:center !important;
-  justify-content:center !important;
-  gap:6px !important;
-  white-space:nowrap !important;
-  text-align:center !important;
-  min-height:48px !important;
-  padding:8px 8px !important;
-}
-#dashboard .shine-current-band > span{
-  position:static !important;
-  display:inline-flex !important;
-  flex:0 0 17px !important;
-  width:17px !important;
-  height:17px !important;
-  align-items:center !important;
-  justify-content:center !important;
-  margin:0 !important;
-  padding:0 !important;
-  vertical-align:middle !important;
-  line-height:1 !important;
-}
-#dashboard .shine-current-band > span > svg{
-  display:block !important;
-  width:17px !important;
-  height:17px !important;
-  max-width:none !important;
-  flex:none !important;
-}
-#dashboard .shine-current-band > strong{
-  position:static !important;
-  display:inline-block !important;
-  flex:0 0 auto !important;
-  margin:0 !important;
-  padding:0 !important;
-  white-space:nowrap !important;
-  vertical-align:middle !important;
-  font-size:14px !important;
-  line-height:17px !important;
-  font-weight:500 !important;
-}
-@media(max-width:360px){
-  #dashboard .shine-current-band{gap:5px !important}
-  #dashboard .shine-current-band > span,
-  #dashboard .shine-current-band > span > svg{width:16px !important;height:16px !important}
-  #dashboard .shine-current-band > span{flex-basis:16px !important}
-  #dashboard .shine-current-band > strong{font-size:13px !important;line-height:16px !important}
 }
 
 /* Consistent outline icon system for dashboard information tiles */
@@ -435,16 +324,12 @@ body:has(#dashboard.on) .top{display:none}
 .shine-weather-extras .sun-times svg{width:20px;height:20px;fill:none;stroke:#d6b42c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 
-/* Correct ShinePhone metric label and enforce Current Power icon-before-text row */
+
 #dashboard .shine-three-metrics .shine-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 #dashboard .shine-three-metrics .shine-metric small{display:block;margin:0;text-align:center}
-#dashboard .shine-current-band{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:center !important;gap:7px !important;text-align:center !important;white-space:nowrap !important}
-#dashboard .shine-current-band>span{position:static !important;display:inline-flex !important;order:0 !important;flex:0 0 19px !important;width:19px !important;height:19px !important;margin:0 !important;padding:0 !important;align-items:center !important;justify-content:center !important}
-#dashboard .shine-current-band>span>svg{display:block !important;width:19px !important;height:19px !important;max-width:none !important;flex:none !important}
-#dashboard .shine-current-band>strong{position:static !important;display:inline-block !important;order:1 !important;flex:0 0 auto !important;margin:0 !important;padding:0 !important;font-size:14px !important;line-height:19px !important;white-space:nowrap !important}
 #dashboard .shine-device-status .device-symbol svg{width:22px;height:22px}
 #dashboard .shine-environment .eco-icon svg{width:25px;height:25px}
-@media(max-width:360px){#dashboard .shine-current-band{gap:5px !important}#dashboard .shine-current-band>span,#dashboard .shine-current-band>span>svg{width:17px !important;height:17px !important}#dashboard .shine-current-band>span{flex-basis:17px !important}#dashboard .shine-current-band>strong{font-size:13px !important;line-height:17px !important}}
+@media(max-width:360px){}
 
 
 /* Align the three ShinePhone dashboard metric icons on one baseline */
@@ -498,153 +383,14 @@ body:has(#dashboard.on) .top{display:none}
   #dashboard .shine-total-list{padding-left:3px;gap:19px!important}
   #dashboard .shine-total-item{grid-template-columns:34px minmax(0,1fr)!important;column-gap:7px!important}
 }
-
-/* Final fix: lock Current Power icon and label into two side-by-side grid cells */
-#dashboard .shine-current-band{
-  display:grid !important;
-  grid-template-columns:19px max-content !important;
-  grid-auto-flow:column !important;
-  align-items:center !important;
-  justify-content:center !important;
-  justify-items:center !important;
-  column-gap:7px !important;
-  white-space:nowrap !important;
-  text-align:left !important;
-}
-#dashboard .shine-current-band>span{
-  position:static !important;
-  inset:auto !important;
-  float:none !important;
-  display:grid !important;
-  place-items:center !important;
-  grid-column:1 !important;
-  grid-row:1 !important;
-  width:19px !important;
-  height:19px !important;
-  min-width:19px !important;
-  flex:none !important;
-  margin:0 !important;
-  padding:0 !important;
-  border-radius:50% !important;
-  background:#22a866 !important;
-  color:#fff !important;
-  line-height:1 !important;
-}
-#dashboard .shine-current-band>span>svg{
-  display:block !important;
-  width:13px !important;
-  height:13px !important;
-  max-width:none !important;
-  stroke:#fff !important;
-  stroke-width:2.2 !important;
-}
-#dashboard .shine-current-band>strong{
-  position:static !important;
-  display:block !important;
-  grid-column:2 !important;
-  grid-row:1 !important;
-  margin:0 !important;
-  padding:0 !important;
-  line-height:19px !important;
-  font-size:14px !important;
-  white-space:nowrap !important;
-  text-align:left !important;
+@media(max-width:360px){
 }
 @media(max-width:360px){
-  #dashboard .shine-current-band{grid-template-columns:17px max-content !important;column-gap:6px !important}
-  #dashboard .shine-current-band>span{width:17px !important;height:17px !important;min-width:17px !important}
-  #dashboard .shine-current-band>span>svg{width:12px !important;height:12px !important}
-  #dashboard .shine-current-band>strong{font-size:13px !important;line-height:17px !important}
-}
-
-/* Structural fix: keep the lightning icon inside the Current Power text row */
-#dashboard .shine-current-band{display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;white-space:nowrap !important}
-#dashboard .shine-current-band>strong{
-  display:inline-flex !important;
-  flex-direction:row !important;
-  flex-wrap:nowrap !important;
-  align-items:center !important;
-  justify-content:center !important;
-  gap:7px !important;
-  position:static !important;
-  margin:0 !important;
-  padding:0 !important;
-  line-height:20px !important;
-  white-space:nowrap !important;
-}
-#dashboard .shine-current-band .current-power-inline-icon{
-  display:block !important;
-  position:static !important;
-  flex:0 0 19px !important;
-  width:19px !important;
-  height:19px !important;
-  margin:0 !important;
-  color:#20a765 !important;
-  stroke:#20a765 !important;
-}
-#dashboard .shine-current-band>strong>span{
-  display:inline-block !important;
-  position:static !important;
-  flex:none !important;
-  margin:0 !important;
-  padding:0 !important;
-  line-height:20px !important;
-  white-space:nowrap !important;
-}
-@media(max-width:360px){
- #dashboard .shine-current-band>strong{gap:6px !important;line-height:18px !important}
- #dashboard .shine-current-band .current-power-inline-icon{width:17px !important;height:17px !important;flex-basis:17px !important}
- #dashboard .shine-current-band>strong>span{font-size:13px !important;line-height:18px !important}
-}
-
-/* Match ShinePhone Current Power: blue circular lightning icon before the label */
-#dashboard .shine-current-band{
- display:flex !important;
- flex-direction:row !important;
- flex-wrap:nowrap !important;
- align-items:center !important;
- justify-content:center !important;
- gap:8px !important;
- white-space:nowrap !important;
- text-align:center !important;
-}
-#dashboard .shine-current-band>.current-power-inline-icon{
- display:block !important;
- position:static !important;
- inset:auto !important;
- float:none !important;
- flex:0 0 22px !important;
- width:22px !important;
- height:22px !important;
- min-width:22px !important;
- max-width:22px !important;
- margin:0 !important;
- padding:0 !important;
- order:0 !important;
-}
-#dashboard .shine-current-band>span{
- display:inline-block !important;
- position:static !important;
- float:none !important;
- flex:0 0 auto !important;
- width:auto !important;
- height:auto !important;
- margin:0 !important;
- padding:0 !important;
- order:1 !important;
- color:var(--ink) !important;
- font-size:14px !important;
- line-height:22px !important;
- white-space:nowrap !important;
- text-align:left !important;
 }
 @media(max-width:380px){
- #dashboard .shine-current-band{gap:7px !important}
- #dashboard .shine-current-band>.current-power-inline-icon{width:21px !important;height:21px !important;min-width:21px !important;max-width:21px !important;flex-basis:21px !important}
- #dashboard .shine-current-band>span{font-size:13px !important;line-height:21px !important}
 }
 
-/* Current Power: dedicated text-only element; no icon or decorative artwork */
+
 #dashboard .current-power-text{display:block!important;position:relative!important;min-height:46px!important;margin:0!important;padding:12px 8px!important;background:none!important;color:var(--ink)!important;font-size:14px!important;line-height:1.4!important;text-align:center!important;white-space:nowrap!important}
 #dashboard .current-power-text::before,#dashboard .current-power-text::after{content:none!important;display:none!important;background:none!important}
 @media(max-width:380px){#dashboard .current-power-text{font-size:13px!important}}
