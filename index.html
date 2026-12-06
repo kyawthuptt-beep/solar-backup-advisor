@@ -79,6 +79,22 @@ main{max-width:720px;margin:auto;padding:13px}.screen{display:none}.screen.on{di
    Daily Power Generation and Power | Energy remain visible in their original positions. */
 /* Environmental savings row remains visible as shown in the supplied ShinePhone dashboard screenshot. */
 /* Weather is shown on the Plant screen, not in the ShinePhone Dashboard reference. */
+
+/* ShinePhone Dashboard weather footer: match the supplied reference layout */
+#dashboard .shine-sunrise-footer{background:#fff;border:0;border-radius:0;box-shadow:none;padding:24px 38px 30px;margin:0;min-height:0}
+#dashboard .shine-weather-summary{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;align-items:center;padding:0 0 18px}
+#dashboard .shine-weather-place{gap:0;align-items:flex-start}
+#dashboard .shine-weather-na{display:block;color:#8eb6e6;font-size:18px;font-weight:600;margin:0 0 25px}
+#dashboard .shine-weather-place b{font-size:19px;line-height:1.25;font-weight:700}
+#dashboard .shine-weather-place strong{font-size:14px;line-height:1.4;font-weight:600;margin-top:12px}
+#dashboard .shine-sun-arc{padding-top:0}
+#dashboard .shine-sun-arc-line{height:78px;border-top-width:3px;margin:0 8px -5px}
+#dashboard .shine-sun-endpoints span{font-size:17px;color:#d7b52d}
+#dashboard .shine-sun-endpoints b{font-size:14px;font-weight:700}
+#dashboard .shine-weather-bottom{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;padding:0;border:0;font-size:13px;line-height:1.55;color:#777}
+#dashboard .shine-weather-bottom>div{gap:8px}
+#dashboard .shine-weather-bottom b{font-size:14px;font-weight:500;color:#222}
+@media(max-width:380px){#dashboard .shine-sunrise-footer{padding:20px 24px 24px}#dashboard .shine-weather-na{margin-bottom:20px}}
 /* Dashboard layout aligned to the supplied ShinePhone screenshots */
 body:has(#dashboard.on) .top{display:none}
 .shine-dashboard-head{display:flex;align-items:center;justify-content:center;position:relative;padding:3px 0 12px;margin:0 0 5px}
@@ -484,7 +500,7 @@ body:has(#dashboard.on) .top{display:none}
 <div><span class="eco-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 3.5 7.2 8.2h-4.5l6 7.2H7.3l6-7.2H8.8L16 3.5Z"/><path d="M16 18.9v9"/></svg></span><b>—</b><small data-t="deforestationReducedLabel">Deforestation reduced</small></div>
 </div>
 </div>
-<div class="shine-dashboard-block shine-sunrise-footer" id="dashboardSolarInfo"><div class="shine-weather-summary"><div class="shine-weather-place"><span class="shine-weather-large-icon" id="dashboardWeatherIcon" aria-hidden="true">☀️</span><div><b id="dashboardSolarLocation">—</b><strong id="dashboardWeatherCondition">—</strong></div></div><div class="shine-sun-arc"><div class="shine-sun-arc-line" aria-hidden="true">◌</div><div class="shine-sun-endpoints"><div><span>☀</span><b id="dashboardSunriseTime">—</b></div><div><span>☀</span><b id="dashboardSunsetTime">—</b></div></div></div></div><div class="shine-weather-bottom"><div><span id="dashboardWindDirection">Wind direction: —</span><b id="dashboardWindSpeed">Wind speed: —</b></div><div><span data-t="sunshineLength">Length of sunshine</span><b id="dashboardSunshineLength">—</b></div></div></div>
+<div class="shine-dashboard-block shine-sunrise-footer" id="dashboardSolarInfo"><div class="shine-weather-summary"><div class="shine-weather-place"><span class="shine-weather-na" id="dashboardWeatherStatus">N/A</span><b id="dashboardSolarLocation">—</b><strong id="dashboardWeatherCondition">—</strong></div><div class="shine-sun-arc"><div class="shine-sun-arc-line" aria-hidden="true">◌</div><div class="shine-sun-endpoints"><div><span>☀</span><b id="dashboardSunriseTime">—</b></div><div><span>☀</span><b id="dashboardSunsetTime">—</b></div></div></div></div><div class="shine-weather-bottom"><div><span id="dashboardWindDirection">Wind direction: —</span><b id="dashboardWindSpeed">Wind speed: —</b></div><div><span data-t="sunshineLength">Length of sunshine</span><b id="dashboardSunshineLength">—</b></div></div></div>
 </section>
 <section id="backup" class="screen">
 <div class="barhead"><h2 data-t="backupTitle">Backup calculator</h2></div><div class="card">
