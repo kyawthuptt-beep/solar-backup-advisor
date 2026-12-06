@@ -339,7 +339,7 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .shine-three-metrics .shine-metric .metric-icon svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #dashboard .shine-three-metrics .shine-metric b{min-height:19px;line-height:19px;margin:0 0 3px;font-size:14px}
 #dashboard .shine-three-metrics .shine-metric small{display:block;min-height:27px;margin:0;text-align:center;line-height:1.3;font-size:9px}
-#dashboard .shine-three-metrics .shine-metric:first-child small{margin-top:22px}
+#dashboard .shine-three-metrics .shine-metric .metric-value-spacer{visibility:hidden}
 @media(max-width:380px){#dashboard .shine-three-metrics .shine-metric .metric-icon{width:41px;height:41px;min-width:41px;min-height:41px;flex-basis:41px}#dashboard .shine-three-metrics .shine-metric .metric-icon svg{width:20px;height:20px}}
 
 
@@ -413,7 +413,7 @@ body:has(#dashboard.on) .top{display:none}
 
 <div class="shine-dashboard-block">
 <div class="shine-three-metrics">
-<div class="shine-metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m7 5-2 14M13 5l-1 14M19 5l2 14M3 10h18M3 14h18M12 19v2m-4 0h8"/></svg></span><small data-t="pvCapacityLabel">PV capacity</small></div>
+<div class="shine-metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m7 5-2 14M13 5l-1 14M19 5l2 14M3 10h18M3 14h18M12 19v2m-4 0h8"/></svg></span><b class="metric-value-spacer" aria-hidden="true"></b><small data-t="pvCapacityLabel">PV capacity</small></div>
 <div class="shine-metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM1.5 9h2.5m16 0h2.5M1.5 15h2.5m16 0h2.5M9 1.5V4m6-2.5V4M9 20v2.5m6-2.5v2.5"/></svg></span><b>1</b><small data-t="powerStations">Number of power stations</small></div>
 <div class="shine-metric"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/><path d="M12 3V1"/></svg></span><b>—</b><small data-t="alarm">Alarm</small></div>
 </div>
