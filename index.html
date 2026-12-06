@@ -458,6 +458,22 @@ body:has(#dashboard.on) .top{display:none}
 }
 
 /* ShinePhone dashboard top weather summary strip */
+
+/* Improve contrast in the ShinePhone-matched dashboard weather panel */
+#dashboard #dashboardSolarInfo,
+#dashboard #dashboardSolarInfo.shine-sunrise-footer{
+  background:#fff!important;
+  color:#222!important;
+  opacity:1!important;
+}
+#dashboard #dashboardSolarInfo .shine-weather-na{color:#8eb6e6!important;opacity:1!important}
+#dashboard #dashboardSolarInfo .shine-weather-place b,
+#dashboard #dashboardSolarInfo .shine-weather-place strong,
+#dashboard #dashboardSolarInfo .shine-sun-endpoints b,
+#dashboard #dashboardSolarInfo .shine-weather-bottom b{color:#252525!important;opacity:1!important}
+#dashboard #dashboardSolarInfo .shine-weather-bottom span{color:#777!important;opacity:1!important}
+#dashboard #dashboardSolarInfo .shine-sun-endpoints span{color:#d1ae27!important;opacity:1!important}
+#dashboard #dashboardSolarInfo .shine-sun-arc-line{border-color:#e4e4e4!important;color:#e4e4e4!important;opacity:1!important}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
