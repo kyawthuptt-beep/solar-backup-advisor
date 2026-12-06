@@ -593,12 +593,14 @@ document.querySelectorAll("#plantFilters [data-filter]").forEach(button=>button.
 document.getElementById("plantList")?.addEventListener("click",e=>{const remove=e.target.closest("[data-remove-plant]");if(remove){e.preventDefault();e.stopPropagation();const card=remove.closest(".plantcard"),name=card?.dataset.plant||"";if(!name)return;const remaining=readLocalPlants().filter(p=>p.name.toLowerCase()!==name.toLowerCase());try{localStorage.setItem("solar-v2-plants",JSON.stringify(remaining));renderLocalPlants()}catch(err){}return}if(e.target.closest(".plantcard"))show("plantDetail")});
 document.getElementById("copyApiRequest").onclick=async()=>{const message=lang==="en"?T.en.apiRequestText:T.my.apiRequestText;try{await navigator.clipboard.writeText(message);document.getElementById("copyApiRequest").textContent=T[lang].copiedApiRequest;setTimeout(()=>{document.getElementById("copyApiRequest").textContent=T[lang].copyApiRequest},2200)}catch(e){alert(message)}};
 document.getElementById("theme").onclick=toggleTheme;document.getElementById("theme2").onclick=toggleTheme;
-const shineMonth=document.getElementById("shineMonth");shineMonth.value=new Date().toISOString().slice(0,7);
-document.querySelectorAll("#shinePeriod button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#shinePeriod button").forEach(x=>x.classList.remove("active"));b.classList.add("active");shineMonth.style.display=b.dataset.period==="day"?"none":"block";});
-shineMonth.style.display="none";
+const shineMonth=document.getElementById("shineMonth");const localMonth=new Date();shineMonth.value=localMonth.getFullYear()+"-"+String(localMonth.getMonth()+1).padStart(2,"0");
+const shinePeriodButtons=document.querySelectorAll("#shinePeriod button");
+shinePeriodButtons.forEach(b=>b.onclick=()=>{shinePeriodButtons.forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active));});});
+shinePeriodButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("active"))));
+shineMonth.addEventListener("change",()=>{const selected=shineMonth.value;if(!selected)return;const comparisonEmpty=document.getElementById("comparisonEmpty");if(comparisonEmpty)comparisonEmpty.dataset.selectedMonth=selected;});
 const comparisonPanel=document.getElementById("comparisonPanel");
 document.getElementById("energyTab").onclick=()=>{document.getElementById("energyTab").classList.add("active");document.getElementById("comparisonTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="flex";document.querySelector(".shine-chart-empty").style.display="block";comparisonPanel.hidden=true;};
-document.getElementById("comparisonTab").onclick=()=>{document.getElementById("comparisonTab").classList.add("active");document.getElementById("energyTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="none";document.querySelector(".shine-chart-empty").style.display="none";comparisonPanel.hidden=false;};
+document.getElementById("comparisonTab").onclick=()=>{document.getElementById("comparisonTab").classList.add("active");document.getElementById("energyTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="flex";document.querySelector(".shine-chart-empty").style.display="none";comparisonPanel.hidden=false;};
 document.getElementById("dashboardHelp").onclick=()=>show("help");
 document.getElementById("dashboardAdd").onclick=()=>openPlantModal();
 
