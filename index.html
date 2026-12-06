@@ -81,9 +81,7 @@ main{max-width:720px;margin:auto;padding:13px}.screen{display:none}.screen.on{di
 #dashboard .shine-dashboard-block:has(.shine-three-metrics),
 #dashboard .shine-dashboard-block:has(.shine-energy-tabs),
 #dashboard .shine-dashboard-block:has(.shine-environment){display:none!important}
-/* ShinePhone dashboard top weather summary strip */
-.shine-weather-strip{display:flex;align-items:center;gap:10px;margin:0 -13px 8px;padding:9px 18px;background:var(--surface);box-shadow:0 3px 9px #2632380b;color:var(--muted);font-size:14px;min-height:42px}
-.shine-weather-strip-icon{font-size:22px;line-height:1;color:#e5bd28;flex:0 0 25px}
+/* Weather is shown on the Plant screen, not in the ShinePhone Dashboard reference. */
 /* Dashboard layout aligned to the supplied ShinePhone screenshots */
 body:has(#dashboard.on) .top{display:none}
 .shine-dashboard-head{display:flex;align-items:center;justify-content:center;position:relative;padding:3px 0 12px;margin:0 0 5px}
@@ -428,7 +426,6 @@ body:has(#dashboard.on) .top{display:none}
 <main>
 <section id="dashboard" class="screen on">
 <div class="shine-dashboard-head"><h2>Dashboard</h2><div class="head-actions"><button id="dashboardHelp" aria-label="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 3m0 3h.01"/></svg></button><button id="dashboardAdd" aria-label="Add plant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-<div class="shine-weather-strip" aria-live="polite"><span class="shine-weather-strip-icon" aria-hidden="true">☀️</span><span id="dashboardWeatherSummary">Loading local weather…</span></div>
 <div class="shine-daily-wrap">
 <div class="shine-daily-orb"><span class="daily-generation-animated" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><g class="generation-sparkles"><circle cx="13" cy="14" r="1.6"/><circle cx="34" cy="12" r="1.25"/><circle cx="21" cy="25" r="1.45"/><circle cx="36" cy="31" r="1.7"/><circle cx="11" cy="34" r="1.2"/></g></svg></span><small data-t="dailyPowerGeneration">Daily Power Generation</small><strong>—</strong><em>kWh</em></div>
 <div class="shine-total-list">
