@@ -396,6 +396,13 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .current-power-text::before,#dashboard .current-power-text::after{content:none!important;display:none!important;background:none!important}
 @media(max-width:380px){#dashboard .current-power-text{font-size:13px!important;gap:8px!important}#dashboard .current-power-icon{flex-basis:26px!important;width:26px!important;height:26px!important}}
 .dashboard-weather-card{padding:12px 13px;margin-bottom:9px}.dashboard-weather-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;font-size:13px;font-weight:600}.dashboard-weather-head small{font-size:10px;color:var(--muted);font-weight:400}.dashboard-weather-current{display:flex;align-items:center;gap:10px;min-height:54px}.dashboard-weather-current .weatherIcon{font-size:34px}.dashboard-weather-current .weatherTemp{font-size:25px}.dashboard-weather-current .weatherMeta{font-size:10px}.dashboard-weather-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.dashboard-weather-metrics .weatherMetric{padding:7px 4px}.dashboard-weather-metrics .weatherMetric b{font-size:12px}.dashboard-weather-metrics .weatherMetric small{font-size:9px}
+/* Equal-height ShinePhone device-status columns on narrow screens */
+#dashboard .shine-device-status{align-items:stretch}
+#dashboard .shine-device-status>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:9px 3px 8px}
+#dashboard .shine-device-status .device-symbol{width:100%;height:26px;min-height:26px;display:grid;place-items:center}
+#dashboard .shine-device-status b{display:flex;align-items:center;justify-content:center;min-height:2.5em;margin:4px 0 3px;text-align:center;overflow-wrap:anywhere}
+#dashboard .shine-device-status small{display:block;line-height:1.2;margin-top:auto}
+@media(max-width:380px){#dashboard .shine-device-status>div{padding-left:2px;padding-right:2px}#dashboard .shine-device-status b{font-size:9px;min-height:2.7em}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
