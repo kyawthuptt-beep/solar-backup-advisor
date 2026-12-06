@@ -408,6 +408,10 @@ body:has(#dashboard.on) .top{display:none}
 @media(max-width:380px){
   #dashboard .shine-daily-orb{width:min(100%,clamp(124px,40vw,140px))}
 }
+/* Keep Month and Total readings aligned when labels wrap or the language changes */
+#dashboard .shine-total-item>div{min-width:0}
+#dashboard .shine-total-item small{overflow-wrap:anywhere}
+#dashboard .shine-total-item b{display:block;min-height:1.3em;font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
