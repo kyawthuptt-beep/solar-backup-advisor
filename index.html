@@ -474,6 +474,23 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard #dashboardSolarInfo .shine-weather-bottom span{color:#777!important;opacity:1!important}
 #dashboard #dashboardSolarInfo .shine-sun-endpoints span{color:#d1ae27!important;opacity:1!important}
 #dashboard #dashboardSolarInfo .shine-sun-arc-line{border-color:#e4e4e4!important;color:#e4e4e4!important;opacity:1!important}
+
+/* Keep the entire Dashboard canvas white, matching the supplied ShinePhone reference */
+#dashboard,
+#dashboard.screen,
+#dashboard.screen.on{
+  background:#fff!important;
+  color:#263238!important;
+}
+#dashboard .shine-dashboard-block,
+#dashboard .shine-daily-wrap,
+#dashboard .shine-plant-overview,
+#dashboard .shine-sunrise-footer,
+#dashboard .shine-weather-summary,
+#dashboard .shine-weather-bottom{
+  background-color:#fff!important;
+}
+#dashboard .shine-dashboard-block{border-color:#edf0f2!important}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
