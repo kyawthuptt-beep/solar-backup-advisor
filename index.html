@@ -564,6 +564,16 @@ body:has(#dashboard.on) .nav{
 body:has(#dashboard.on) .nav{border-top-color:#e5e5e5!important}
 #dashboard .shine-breakdown{background:#ffffff!important;color:#333333!important}
 
+
+/* Sunrise/sunset graphic matched to the supplied ShinePhone screenshot */
+#dashboard .shine-sun-arc{position:relative;padding-top:74px!important;min-width:0}
+#dashboard .shine-sun-arc-line{position:absolute;top:0;left:0;width:100%;height:88px!important;display:block!important;margin:0!important;border:0!important;overflow:visible}
+#dashboard .shine-sun-endpoints{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#dashboard .shine-sun-endpoints>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+#dashboard .shine-sun-endpoints span{display:block;width:27px;height:22px;font-size:0!important;line-height:0;color:#d5b32c!important}
+#dashboard .shine-sun-endpoints span svg{display:block;width:100%;height:100%;overflow:visible}
+#dashboard .shine-sun-endpoints b{font-size:14px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+@media(max-width:380px){#dashboard .shine-sun-arc{padding-top:70px!important}#dashboard .shine-sun-arc-line{height:84px!important}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
@@ -606,7 +616,7 @@ body:has(#dashboard.on) .nav{border-top-color:#e5e5e5!important}
 <div><span class="eco-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 3.5 7.2 8.2h-4.5l6 7.2H7.3l6-7.2H8.8L16 3.5Z"/><path d="M16 18.9v9"/></svg></span><b>—</b><small data-t="deforestationReducedLabel">Deforestation reduced</small></div>
 </div>
 </div>
-<div class="shine-dashboard-block shine-sunrise-footer" id="dashboardSolarInfo"><div class="shine-weather-summary"><div class="shine-weather-place"><span class="shine-weather-na" id="dashboardWeatherStatus">N/A</span><b id="dashboardSolarLocation">—</b><strong id="dashboardWeatherCondition">—</strong></div><div class="shine-sun-arc"><div class="shine-sun-arc-line" aria-hidden="true">◌</div><div class="shine-sun-endpoints"><div><span>☀</span><b id="dashboardSunriseTime">—</b></div><div><span>☀</span><b id="dashboardSunsetTime">—</b></div></div></div></div><div class="shine-weather-bottom"><div><span id="dashboardWindDirection">Wind direction: —</span><b id="dashboardWindSpeed">Wind speed: —</b></div><div><span data-t="sunshineLength">Length of sunshine</span><b id="dashboardSunshineLength">—</b></div></div></div>
+<div class="shine-dashboard-block shine-sunrise-footer" id="dashboardSolarInfo"><div class="shine-weather-summary"><div class="shine-weather-place"><span class="shine-weather-na" id="dashboardWeatherStatus">N/A</span><b id="dashboardSolarLocation">—</b><strong id="dashboardWeatherCondition">—</strong></div><div class="shine-sun-arc"><svg class="shine-sun-arc-line" viewBox="0 0 180 92" preserveAspectRatio="none" aria-hidden="true"><path d="M10 86 C10 8 170 8 170 86" fill="none" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/></svg><div class="shine-sun-endpoints"><div><span aria-hidden="true"><svg viewBox="0 0 28 24"><path d="M3 19h22M8 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 2v3M5.5 8l2.2 2M22.5 8l-2.2 2M2.5 14l3 .8M25.5 14l-3 .8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b id="dashboardSunriseTime">—</b></div><div><span aria-hidden="true"><svg viewBox="0 0 28 24"><path d="M3 19h22M8 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 2v3M5.5 8l2.2 2M22.5 8l-2.2 2M2.5 14l3 .8M25.5 14l-3 .8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b id="dashboardSunsetTime">—</b></div></div></div></div><div class="shine-weather-bottom"><div><span id="dashboardWindDirection">Wind direction: —</span><b id="dashboardWindSpeed">Wind speed: —</b></div><div><span data-t="sunshineLength">Length of sunshine</span><b id="dashboardSunshineLength">—</b></div></div></div>
 </section>
 <section id="backup" class="screen">
 <div class="barhead"><h2 data-t="backupTitle">Backup calculator</h2></div><div class="card">
