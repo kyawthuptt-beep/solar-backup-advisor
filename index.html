@@ -610,15 +610,22 @@ async function loadWeather(){
  const icon=code=>code===0?"☀️":code<=2?"🌤️":code===3?"☁️":code===45||code===48?"🌫️":code>=51&&code<=67?"🌧️":code>=71&&code<=77?"❄️":code>=80&&code<=82?"🌦️":code>=95?"⛈️":"🌤️";
  const dashboardNow=document.getElementById("dashboardWeatherNow"),dashboardMetrics=document.getElementById("dashboardWeatherMetrics");
  if(!place){now.textContent=tr("weatherLoading");if(dashboardNow)dashboardNow.textContent=tr("weatherLoading");return}
- now.className="weatherLoading";now.textContent=tr("weatherLoading");if(dashboardNow){dashboardNow.className="weatherLoading";dashboardNow.textContent=tr("weatherLoading")}
+ const placeName=place.name||place.en||"My location",regionName=place.region==="GPS"?"":(weatherRegionNames[place.region]?.[lang==="my"?1:0]||place.region);
+ const placeLabel=placeName+(regionName?", "+regionName:"");
+ document.getElementById("weatherPlace").textContent=placeLabel;
+ if(dashboardNow){dashboardNow.className="weatherLoading";dashboardNow.textContent=tr("weatherLoading")}
+ const dashboardWeatherPlace=document.getElementById("dashboardWeatherPlace");if(dashboardWeatherPlace)dashboardWeatherPlace.textContent=placeLabel;
+ const dashboardPlace=document.getElementById("dashboardSolarLocation"),dashboardDate=document.getElementById("dashboardSolarDate");
+ if(dashboardPlace)dashboardPlace.textContent=placeLabel;
+ if(dashboardDate)dashboardDate.textContent=new Intl.DateTimeFormat(lang==="my"?"my-MM":"en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(new Date());
+ document.getElementById("sunriseTime").textContent="—";document.getElementById("sunsetTime").textContent="—";
+ const dashSunrise=document.getElementById("dashboardSunriseTime"),dashSunset=document.getElementById("dashboardSunsetTime");if(dashSunrise)dashSunrise.textContent="—";if(dashSunset)dashSunset.textContent="—";
+ now.className="weatherLoading";now.textContent=tr("weatherLoading");
  try{
   const url="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(place.lat)+"&longitude="+encodeURIComponent(place.lon)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=7";
   const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("forecast");const d=await r.json(),c=d.current,day=d.daily;if(!c||!day?.time?.length)throw Error("forecast data");
   const temp=Math.round(c.temperature_2m),feel=Math.round(c.apparent_temperature),humidity=Math.round(c.relative_humidity_2m),wind=Math.round(c.wind_speed_10m),rainProb=Math.max(0,...(d.hourly.precipitation_probability||[]).slice(0,6));
   const fmt=t=>{try{return new Date(t).toLocaleTimeString(lang==="my"?"my-MM":"en-US",{hour:"numeric",minute:"2-digit"})}catch(e){return t.slice(11,16)}};
-  const placeName=place.name||place.en||"My location",regionName=place.region==="GPS"?"":(weatherRegionNames[place.region]?.[lang==="my"?1:0]||place.region);
-  document.getElementById("weatherPlace").textContent=placeName+(regionName?", "+regionName:"");const dashboardWeatherPlace=document.getElementById("dashboardWeatherPlace");if(dashboardWeatherPlace)dashboardWeatherPlace.textContent=placeName+(regionName?", "+regionName:"");
-  const dashboardPlace=document.getElementById("dashboardSolarLocation"),dashboardDate=document.getElementById("dashboardSolarDate");if(dashboardPlace)dashboardPlace.textContent=placeName+(regionName?", "+regionName:"");if(dashboardDate)dashboardDate.textContent=new Intl.DateTimeFormat(lang==="my"?"my-MM":"en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(new Date());
   const currentWeatherHtml='<div class="weatherHero"><div class="weatherIcon">'+icon(c.weather_code)+'</div><div><div class="weatherTemp">'+temp+'°C</div><div>'+tr(label(c.weather_code))+'</div><div class="weatherMeta">'+tr("feelsLike")+": "+feel+'°C</div></div></div>';now.innerHTML=currentWeatherHtml;if(dashboardNow){dashboardNow.className="dashboard-weather-current";dashboardNow.innerHTML=currentWeatherHtml}
   const weatherMetricsHtml='<div class="weatherMetric"><b>'+humidity+'%</b><small>'+tr("humidity")+'</small></div><div class="weatherMetric"><b>'+rainProb+'%</b><small>'+tr("rainChance")+'</small></div><div class="weatherMetric"><b>'+wind+' km/h</b><small>'+tr("wind")+'</small></div>';metrics.hidden=false;metrics.innerHTML=weatherMetricsHtml;if(dashboardMetrics){dashboardMetrics.hidden=false;dashboardMetrics.innerHTML=weatherMetricsHtml}
   const sunriseLabel=fmt(day.sunrise[0]),sunsetLabel=fmt(day.sunset[0]);document.getElementById("sunriseTime").textContent=sunriseLabel;document.getElementById("sunsetTime").textContent=sunsetLabel;const dashSunrise=document.getElementById("dashboardSunriseTime"),dashSunset=document.getElementById("dashboardSunsetTime");if(dashSunrise)dashSunrise.textContent=sunriseLabel;if(dashSunset)dashSunset.textContent=sunsetLabel;document.getElementById("plantWeather").textContent=placeName+" · "+temp+"°C";
