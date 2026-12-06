@@ -403,6 +403,11 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .shine-device-status b{display:flex;align-items:center;justify-content:center;min-height:2.5em;margin:4px 0 3px;text-align:center;overflow-wrap:anywhere}
 #dashboard .shine-device-status small{display:block;line-height:1.2;margin-top:auto}
 @media(max-width:380px){#dashboard .shine-device-status>div{padding-left:2px;padding-right:2px}#dashboard .shine-device-status b{font-size:9px;min-height:2.7em}}
+/* Keep the Daily Power Generation orb inside its grid track on narrow phones */
+#dashboard .shine-daily-orb{width:min(100%,clamp(128px,41vw,158px))}
+@media(max-width:380px){
+  #dashboard .shine-daily-orb{width:min(100%,clamp(124px,40vw,140px))}
+}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
