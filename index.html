@@ -491,6 +491,57 @@ body:has(#dashboard.on) .top{display:none}
   background-color:#fff!important;
 }
 #dashboard .shine-dashboard-block{border-color:#edf0f2!important}
+
+/* ShinePhone screenshot palette: white canvas, charcoal primary text, gray secondary text */
+#dashboard{
+  --bg:#ffffff!important;
+  --surface:#ffffff!important;
+  --soft:#f7f7f7!important;
+  --line:#e5e5e5!important;
+  --ink:#333333!important;
+  --text:#333333!important;
+  --muted:#777777!important;
+  background:#ffffff!important;
+  color:#333333!important;
+}
+#dashboard.screen,
+#dashboard.screen.on,
+#dashboard .shine-dashboard-head,
+#dashboard .shine-daily-wrap,
+#dashboard .shine-dashboard-block,
+#dashboard .shine-sunrise-footer,
+#dashboard .shine-weather-summary,
+#dashboard .shine-weather-bottom,
+#dashboard .shine-device-status,
+#dashboard .shine-metric,
+#dashboard .shine-total-item{
+  background-color:#ffffff!important;
+  color:#333333!important;
+}
+#dashboard h1,#dashboard h2,#dashboard h3,
+#dashboard b,#dashboard strong,
+#dashboard .shine-dashboard-head h2,
+#dashboard .shine-total-item b,
+#dashboard .shine-metric b,
+#dashboard .shine-weather-place b,
+#dashboard .shine-weather-place strong,
+#dashboard .shine-sun-endpoints b,
+#dashboard .shine-weather-bottom b{
+  color:#333333!important;
+}
+#dashboard small,#dashboard .muted,
+#dashboard .shine-total-item small,
+#dashboard .shine-metric small,
+#dashboard .shine-weather-bottom span,
+#dashboard .shine-device-status small{
+  color:#777777!important;
+}
+#dashboard .shine-dashboard-block{border-bottom-color:#f0f0f0!important}
+#dashboard .shine-device-status,
+#dashboard .shine-three-metrics{border-color:#e5e5e5!important}
+#dashboard .shine-weather-na{color:#9bbce4!important}
+#dashboard .shine-sun-arc-line{border-color:#e4e4e4!important}
+#dashboard .shine-sun-endpoints span{color:#d5b32c!important}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
