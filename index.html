@@ -75,11 +75,10 @@ main{max-width:720px;margin:auto;padding:13px}.screen{display:none}.screen.on{di
 @media(max-width:380px){.shine-flow-node .round{width:66px;height:66px}.shine-flow-node.inverter .round{width:88px;height:88px}.shine-totals{font-size:10px}}
 
 .shine-weather-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:4px 0 10px}.shine-weather-place{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.shine-weather-large-icon{font-size:38px;line-height:1;color:#e8bd24}.shine-weather-place b{display:block;font-size:19px;line-height:1.2}.shine-weather-place strong{display:block;margin-top:6px;font-size:13px;font-weight:600}.shine-sun-arc{min-width:0;padding-top:4px}.shine-sun-arc-line{height:60px;display:grid;place-items:center;border-top:3px dotted #d9d9d9;border-radius:100% 100% 0 0;color:transparent;font-size:0;margin:0 8px -4px}.shine-sun-endpoints{display:flex;justify-content:space-between;gap:8px}.shine-sun-endpoints>div{display:flex;flex-direction:column;align-items:center;gap:2px}.shine-sun-endpoints span{font-size:19px;color:#d6b42c}.shine-sun-endpoints b{font-size:13px;font-variant-numeric:tabular-nums}.shine-weather-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0 2px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.shine-weather-bottom>div{display:flex;flex-direction:column;gap:5px;min-width:0}.shine-weather-bottom b{font-size:13px;font-weight:500;color:var(--ink)}@media(max-width:360px){.shine-weather-place b{font-size:17px}.shine-weather-place strong,.shine-weather-bottom{font-size:11px}.shine-sun-endpoints b{font-size:12px}}
-/* Show only dashboard values backed by a confirmed data source. Hide inverter telemetry sections until a verified Growatt connection supplies readings. */
-#dashboard .shine-daily-wrap,
+/* Keep only the sections absent from the supplied dashboard reference hidden.
+   Daily Power Generation and Power | Energy remain visible in their original positions. */
 #dashboard .current-power-text,
 #dashboard .shine-dashboard-block:has(.shine-three-metrics),
-#dashboard .shine-dashboard-block:has(.shine-energy-tabs),
 #dashboard .shine-dashboard-block:has(.shine-environment){display:none!important}
 /* Weather is shown on the Plant screen, not in the ShinePhone Dashboard reference. */
 /* Dashboard layout aligned to the supplied ShinePhone screenshots */
