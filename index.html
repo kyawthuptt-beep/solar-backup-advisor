@@ -574,6 +574,15 @@ body:has(#dashboard.on) .nav{border-top-color:#e5e5e5!important}
 #dashboard .shine-sun-endpoints span svg{display:block;width:100%;height:100%;overflow:visible}
 #dashboard .shine-sun-endpoints b{font-size:14px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
 @media(max-width:380px){#dashboard .shine-sun-arc{padding-top:70px!important}#dashboard .shine-sun-arc-line{height:84px!important}}
+
+/* Fine spacing and typography for sunrise/sunset times and sunshine details */
+#dashboard #dashboardSolarInfo .shine-sun-endpoints>div{gap:5px!important}
+#dashboard #dashboardSolarInfo .shine-sun-endpoints b{font-size:14px!important;line-height:1.25!important;font-weight:700!important}
+#dashboard #dashboardSolarInfo .shine-weather-bottom{margin-top:25px!important;gap:18px!important;line-height:1.45!important;font-size:13px!important}
+#dashboard #dashboardSolarInfo .shine-weather-bottom>div{gap:7px!important}
+#dashboard #dashboardSolarInfo .shine-weather-bottom span{font-size:13px!important;line-height:1.4!important;color:#777!important}
+#dashboard #dashboardSolarInfo .shine-weather-bottom b{font-size:14px!important;line-height:1.4!important;font-weight:600!important;color:#333!important}
+@media(max-width:380px){#dashboard #dashboardSolarInfo .shine-weather-bottom{margin-top:22px!important;gap:14px!important}#dashboard #dashboardSolarInfo .shine-weather-bottom span{font-size:12px!important}#dashboard #dashboardSolarInfo .shine-weather-bottom b{font-size:13px!important}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><img class="logo" src="./icon.svg" alt="Solar Home"><div class="topname"><b>Amarapura</b><small>Growatt SPF 6000 ES PLUS · 4.72 kWp</small></div><button id="theme" aria-label="Theme">☾</button></div></header>
