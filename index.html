@@ -417,6 +417,30 @@ body:has(#dashboard.on) .top{display:none}
 #dashboard .shine-total-item>div{min-width:0}
 #dashboard .shine-total-item small{overflow-wrap:anywhere}
 #dashboard .shine-total-item b{display:block;min-height:1.3em;font-variant-numeric:tabular-nums}
+/* Dashboard weather block: match the supplied ShinePhone reference screenshot */
+.shine-sunrise-footer{padding:42px 30px 32px}
+.shine-sunrise-footer .shine-weather-summary{grid-template-columns:1fr 1fr;gap:18px;padding:0 0 8px;align-items:center}
+.shine-sunrise-footer .shine-weather-place{gap:12px}
+.shine-sunrise-footer .shine-weather-large-icon{font-size:60px;line-height:1}
+.shine-sunrise-footer .shine-weather-place b{font-size:22px;line-height:1.2}
+.shine-sunrise-footer .shine-weather-place strong{font-size:16px;margin-top:8px}
+.shine-sunrise-footer .shine-sun-arc{padding-top:0}
+.shine-sunrise-footer .shine-sun-arc-line{height:70px;border-top-width:3px;margin:0 8px -3px}
+.shine-sunrise-footer .shine-sun-endpoints span{font-size:24px}
+.shine-sunrise-footer .shine-sun-endpoints b{font-size:17px}
+.shine-sunrise-footer .shine-weather-bottom{margin-top:42px;padding:0;gap:18px;font-size:14px;line-height:1.5}
+.shine-sunrise-footer .shine-weather-bottom>div{gap:8px}
+.shine-sunrise-footer .shine-weather-bottom b{font-size:16px;font-weight:600}
+@media(max-width:380px){
+ .shine-sunrise-footer{padding:30px 20px 26px}
+ .shine-sunrise-footer .shine-weather-large-icon{font-size:50px}
+ .shine-sunrise-footer .shine-weather-place b{font-size:19px}
+ .shine-sunrise-footer .shine-weather-place strong{font-size:14px}
+ .shine-sunrise-footer .shine-weather-bottom{margin-top:30px;font-size:12px}
+ .shine-sunrise-footer .shine-weather-bottom b{font-size:14px}
+ .shine-sunrise-footer .shine-sun-endpoints b{font-size:14px}
+}
+
 /* ShinePhone dashboard top weather summary strip */
 </style></head>
 <body>
