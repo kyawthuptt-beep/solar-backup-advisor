@@ -1,12 +1,12 @@
 {
-  "name": "Solar Backup Advisor",
-  "short_name": "Solar Advisor",
-  "description": "Solar, battery backup and power system advisor",
+  "name": "Solar Home Monitor",
+  "short_name": "Solar Home",
+  "description": "Solar monitoring and Myanmar solar system planner",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "background_color": "#f3f5f7",
+  "theme_color": "#087b55",
   "icons": [
     {
       "src": "./icon.svg",
