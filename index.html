@@ -138,6 +138,14 @@ body:has(#dashboard.on) .top{display:none}
 .shine-weather-extras small{font-size:11px;color:var(--muted)}
 .shine-weather-extras .sun-times{font-size:20px;color:#d6b42c}
 .shine-compare-message{display:none;text-align:center;padding:24px 12px;color:var(--muted);font-size:12px}
+.shine-comparison-controls{padding:12px 0 4px}
+.shine-comparison-controls[hidden]{display:none}
+.shine-comparison-label{font-size:11px;color:var(--muted);margin-bottom:7px}
+.shine-date-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px}
+.shine-date-nav button,.shine-date-nav input{height:40px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.shine-date-nav button{font-size:23px;line-height:1}
+.shine-date-nav input{padding:6px 8px;font-size:14px}
+.shine-date-nav button:disabled{opacity:.35}
 @media(max-width:360px){.shine-daily-wrap{gap:6px}.shine-daily-orb{width:40vw}.shine-total-item b{font-size:16px}.shine-period button{padding:7px 9px}}
 
 /* Expanded ShinePhone Plant analytics */
@@ -711,7 +719,15 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 <div id="energyPanel">
 <div class="shine-chart-controls"><div class="shine-period" id="shinePeriod"><button class="active" data-period="day" data-t="day">Day</button><button data-period="month" data-t="monthCaps">Month</button><button data-period="year" data-t="year">Year</button></div><input class="shine-month" id="shineMonth" type="month" aria-label="Select month"></div>
 <div class="shine-chart-empty"><div class="chart-placeholder"><span data-t="verifiedChartEmpty">Verified energy history will appear here after the inverter is connected.</span></div></div>
-<div class="shine-compare-message" id="comparisonEmpty" data-t="comparisonEmpty">Power comparison requires verified historical readings.</div>
+<div class="shine-comparison-controls" id="comparisonDateControls" hidden>
+<div class="shine-comparison-label">Selected date</div>
+<div class="shine-date-nav">
+<button type="button" id="comparisonPrev" aria-label="Previous day">‹</button>
+<input type="date" id="comparisonDate" aria-label="Choose comparison date">
+<button type="button" id="comparisonNext" aria-label="Next day">›</button>
+</div>
+</div>
+<div class="shine-compare-message" id="comparisonEmpty" data-t="comparisonEmpty">No verified historical readings are available for the selected date.</div>
 </div>
 </div>
 <div class="shine-dashboard-block">
@@ -845,6 +861,14 @@ setShineDashboardPeriod("day");
 shineMonth.addEventListener("change",()=>{if(shineMonth.type==="date"&&shineMonth.value>todayISO.slice(0,10))shineMonth.value=todayISO.slice(0,10);if(shineMonth.type==="month"&&shineMonth.value>todayISO.slice(0,7))shineMonth.value=todayISO.slice(0,7);if(shineMonth.type==="number"){const y=Number(shineMonth.value);if(!Number.isInteger(y)||y<2000)shineMonth.value="2000";if(y>todayLocal.getFullYear())shineMonth.value=String(todayLocal.getFullYear())}renderShineSelectedPeriod()});
 document.getElementById("energyTab").onclick=()=>{document.getElementById("energyTab").classList.add("active");document.getElementById("comparisonTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="flex";document.querySelector(".shine-chart-empty").style.display="block";document.getElementById("comparisonEmpty").style.display="none";};
 document.getElementById("comparisonTab").onclick=()=>{document.getElementById("comparisonTab").classList.add("active");document.getElementById("energyTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="none";document.querySelector(".shine-chart-empty").style.display="none";document.getElementById("comparisonEmpty").style.display="block";};
+const comparisonDate=document.getElementById("comparisonDate"),comparisonPrev=document.getElementById("comparisonPrev"),comparisonNext=document.getElementById("comparisonNext"),comparisonControls=document.getElementById("comparisonDateControls");
+const comparisonToday=new Date(),comparisonTodayISO=[comparisonToday.getFullYear(),String(comparisonToday.getMonth()+1).padStart(2,"0"),String(comparisonToday.getDate()).padStart(2,"0")].join("-");
+comparisonDate.max=comparisonTodayISO;comparisonDate.min="2000-01-01";comparisonDate.value=comparisonTodayISO;
+function stepComparisonDate(days){const d=new Date(comparisonDate.value+"T12:00:00");d.setDate(d.getDate()+days);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");comparisonDate.value=[y,m,day].join("-");updateComparisonDateButtons();}
+function updateComparisonDateButtons(){comparisonPrev.disabled=comparisonDate.value<comparisonDate.min;comparisonNext.disabled=comparisonDate.value>=comparisonDate.max;}
+comparisonPrev.addEventListener("click",()=>stepComparisonDate(-1));comparisonNext.addEventListener("click",()=>stepComparisonDate(1));comparisonDate.addEventListener("change",updateComparisonDateButtons);
+const showComparisonTab=document.getElementById("comparisonTab").onclick;
+document.getElementById("comparisonTab").onclick=()=>{showComparisonTab();comparisonControls.hidden=false;updateComparisonDateButtons();};
 document.getElementById("dashboardHelp").onclick=()=>show("help");
 document.getElementById("dashboardAdd").onclick=()=>openPlantModal();
 
