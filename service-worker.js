@@ -1,4 +1,4 @@
-const CACHE_NAME = "solar-home-main-v2";
+const CACHE_NAME = "solar-home-main-v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./townships.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
