@@ -868,6 +868,8 @@ function stepComparisonDate(days){const d=new Date(comparisonDate.value+"T12:00:
 function updateComparisonDateButtons(){comparisonPrev.disabled=comparisonDate.value<comparisonDate.min;comparisonNext.disabled=comparisonDate.value>=comparisonDate.max;}
 comparisonPrev.addEventListener("click",()=>stepComparisonDate(-1));comparisonNext.addEventListener("click",()=>stepComparisonDate(1));comparisonDate.addEventListener("change",updateComparisonDateButtons);
 const showComparisonTab=document.getElementById("comparisonTab").onclick;
+const showEnergyTab=document.getElementById("energyTab").onclick;
+document.getElementById("energyTab").onclick=()=>{showEnergyTab();comparisonControls.hidden=true;};
 document.getElementById("comparisonTab").onclick=()=>{showComparisonTab();comparisonControls.hidden=false;updateComparisonDateButtons();};
 document.getElementById("dashboardHelp").onclick=()=>show("help");
 document.getElementById("dashboardAdd").onclick=()=>openPlantModal();
