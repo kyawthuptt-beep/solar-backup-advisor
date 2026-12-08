@@ -720,7 +720,7 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 <div class="shine-chart-controls"><div class="shine-period" id="shinePeriod"><button class="active" data-period="day" data-t="day">Day</button><button data-period="month" data-t="monthCaps">Month</button><button data-period="year" data-t="year">Year</button></div><input class="shine-month" id="shineMonth" type="month" aria-label="Select month"></div>
 <div class="shine-chart-empty"><div class="chart-placeholder"><span data-t="verifiedChartEmpty">Verified energy history will appear here after the inverter is connected.</span></div></div>
 <div class="shine-comparison-controls" id="comparisonDateControls" hidden>
-<div class="shine-comparison-label">Selected date</div>
+<div class="shine-comparison-label">Selected date: <strong id="comparisonDateText">—</strong></div>
 <div class="shine-date-nav">
 <button type="button" id="comparisonPrev" aria-label="Previous day">‹</button>
 <input type="date" id="comparisonDate" aria-label="Choose comparison date">
@@ -863,10 +863,10 @@ document.getElementById("energyTab").onclick=()=>{document.getElementById("energ
 document.getElementById("comparisonTab").onclick=()=>{document.getElementById("comparisonTab").classList.add("active");document.getElementById("energyTab").classList.remove("active");document.querySelector(".shine-chart-controls").style.display="none";document.querySelector(".shine-chart-empty").style.display="none";document.getElementById("comparisonEmpty").style.display="block";};
 const comparisonDate=document.getElementById("comparisonDate"),comparisonPrev=document.getElementById("comparisonPrev"),comparisonNext=document.getElementById("comparisonNext"),comparisonControls=document.getElementById("comparisonDateControls");
 const comparisonToday=new Date(),comparisonTodayISO=[comparisonToday.getFullYear(),String(comparisonToday.getMonth()+1).padStart(2,"0"),String(comparisonToday.getDate()).padStart(2,"0")].join("-");
-comparisonDate.max=comparisonTodayISO;comparisonDate.min="2000-01-01";comparisonDate.value=comparisonTodayISO;
-function stepComparisonDate(days){const d=new Date(comparisonDate.value+"T12:00:00");d.setDate(d.getDate()+days);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");comparisonDate.value=[y,m,day].join("-");updateComparisonDateButtons();}
+comparisonDate.max=comparisonTodayISO;comparisonDate.min="2000-01-01";comparisonDate.value=comparisonTodayISO;const comparisonDateText=document.getElementById("comparisonDateText");function syncComparisonDateText(){comparisonDateText.textContent=comparisonDate.value||"—";}syncComparisonDateText();
+function stepComparisonDate(days){const d=new Date(comparisonDate.value+"T12:00:00");d.setDate(d.getDate()+days);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");comparisonDate.value=[y,m,day].join("-");syncComparisonDateText();updateComparisonDateButtons();}
 function updateComparisonDateButtons(){comparisonPrev.disabled=comparisonDate.value<comparisonDate.min;comparisonNext.disabled=comparisonDate.value>=comparisonDate.max;}
-comparisonPrev.addEventListener("click",()=>stepComparisonDate(-1));comparisonNext.addEventListener("click",()=>stepComparisonDate(1));comparisonDate.addEventListener("change",updateComparisonDateButtons);
+comparisonPrev.addEventListener("click",()=>stepComparisonDate(-1));comparisonNext.addEventListener("click",()=>stepComparisonDate(1));comparisonDate.addEventListener("change",()=>{syncComparisonDateText();updateComparisonDateButtons();});
 const showComparisonTab=document.getElementById("comparisonTab").onclick;
 const showEnergyTab=document.getElementById("energyTab").onclick;
 document.getElementById("energyTab").onclick=()=>{showEnergyTab();comparisonControls.hidden=true;};
