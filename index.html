@@ -141,10 +141,11 @@ body:has(#dashboard.on) .top{display:none}
 .shine-comparison-controls{padding:12px 0 4px}
 .shine-comparison-controls[hidden]{display:none}
 .shine-comparison-label{font-size:11px;color:var(--muted);margin-bottom:7px}
-.shine-date-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px}
-.shine-date-nav button,.shine-date-nav input{height:40px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
-.shine-date-nav button{font-size:23px;line-height:1}
-.shine-date-nav input{padding:6px 8px;font-size:14px}
+.shine-date-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center}
+.shine-date-nav button,.shine-date-nav input{height:44px;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}
+.shine-date-nav button{font-size:24px;line-height:1;touch-action:manipulation}
+.shine-date-nav input{width:100%;padding:7px 9px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;accent-color:var(--green);color-scheme:light}
+.shine-date-nav input:focus-visible,.shine-date-nav button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .shine-date-nav button:disabled{opacity:.35}
 @media(max-width:360px){.shine-daily-wrap{gap:6px}.shine-daily-orb{width:40vw}.shine-total-item b{font-size:16px}.shine-period button{padding:7px 9px}}
 
