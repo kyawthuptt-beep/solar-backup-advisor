@@ -867,7 +867,8 @@ const comparisonDate=document.getElementById("comparisonDate"),comparisonPrev=do
 const comparisonToday=new Date(),comparisonTodayISO=[comparisonToday.getFullYear(),String(comparisonToday.getMonth()+1).padStart(2,"0"),String(comparisonToday.getDate()).padStart(2,"0")].join("-");
 comparisonDate.max=comparisonTodayISO;comparisonDate.min="2000-01-01";comparisonDate.value=comparisonTodayISO;const comparisonDateText=document.getElementById("comparisonDateText");function syncComparisonDateText(){const value=comparisonDate.value;comparisonDateText.textContent=value?new Intl.DateTimeFormat(lang==="my"?"my-MM":"en-GB",{year:"numeric",month:"short",day:"numeric"}).format(new Date(value+"T12:00:00")):"—";}syncComparisonDateText();
 function stepComparisonDate(days){const d=new Date(comparisonDate.value+"T12:00:00");d.setDate(d.getDate()+days);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");comparisonDate.value=[y,m,day].join("-");syncComparisonDateText();updateComparisonDateButtons();}
-function updateComparisonDateButtons(){comparisonPrev.disabled=comparisonDate.value<comparisonDate.min;comparisonNext.disabled=comparisonDate.value>=comparisonDate.max;}
+function updateComparisonDateButtons(){comparisonPrev.disabled=comparisonDate.value<=comparisonDate.min;comparisonNext.disabled=comparisonDate.value>=comparisonDate.max;}
+updateComparisonDateButtons();
 comparisonPrev.addEventListener("click",()=>stepComparisonDate(-1));comparisonNext.addEventListener("click",()=>stepComparisonDate(1));comparisonDate.addEventListener("change",()=>{syncComparisonDateText();updateComparisonDateButtons();});
 const showComparisonTab=document.getElementById("comparisonTab").onclick;
 const showEnergyTab=document.getElementById("energyTab").onclick;
