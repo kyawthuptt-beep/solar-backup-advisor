@@ -722,7 +722,7 @@ body:has(#dashboard.on) main{padding:10px 13px 24px}
 <div class="shine-chart-controls"><div class="shine-period" id="shinePeriod"><button class="active" data-period="day" data-t="day">Day</button><button data-period="month" data-t="monthCaps">Month</button><button data-period="year" data-t="year">Year</button></div><input class="shine-month" id="shineMonth" type="month" aria-label="Select month"></div>
 <div class="shine-chart-empty"><div class="chart-placeholder"><span data-t="verifiedChartEmpty">Verified energy history will appear here after the inverter is connected.</span></div></div>
 <div class="shine-comparison-controls" id="comparisonDateControls" hidden>
-<div class="shine-comparison-label">Selected date: <strong id="comparisonDateText">—</strong></div>
+<div class="shine-comparison-label"><span data-t="selectedDate">Selected date</span>: <strong id="comparisonDateText">—</strong></div>
 <div class="shine-date-nav">
 <button type="button" id="comparisonPrev" aria-label="Previous day">‹</button>
 <input type="date" id="comparisonDate" aria-label="Choose comparison date">
@@ -949,6 +949,7 @@ async function loadWeather(){
  }catch(e){console.warn("Weather forecast failed",e);now.className="weatherError";now.textContent=tr("weatherUnavailable");forecast.textContent="—";metrics.hidden=true;}
 }
 
+T.en.selectedDate="Selected date";T.my.selectedDate="ရွေးချယ်ထားသော ရက်စွဲ";
 language();setTheme();renderLocalPlants();initWeatherLocation();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
 </script></body></html>
